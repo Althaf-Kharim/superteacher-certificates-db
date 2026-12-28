@@ -1,0 +1,1989 @@
+	
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <title>SuperTeacher Certificate Tool</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
+  <style>
+    :root {
+      --bg:#f6f7fb;
+      --ink:#1f2430;
+      --mut:#6b7280;
+      --line:#e5e7eb;
+      --pri:#4f46e5;
+      --ok:#16a34a;
+      --bad:#dc2626;
+      --warn:#d97706;
+    }
+
+    * { box-sizing:border-box; }
+
+    body {
+      margin:0;
+      background:var(--bg);
+      color:var(--ink);
+      font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    }
+
+    .wrap {
+      max-width:1200px;
+      margin:0 auto;
+      padding:20px 16px 60px;
+    }
+
+    header {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+
+    h1 { font-size:20px; margin:0; }
+    h3 { font-size:16px; margin:4px 0 12px; }
+
+    .pill {
+      font-size:12px;
+      padding:3px 10px;
+      border-radius:99px;
+      background:#e0e7ff;
+      color:#3730a3;
+      display:inline-block;
+      white-space:nowrap;
+    }
+
+    .pill.bad { background:#fee2e2; color:#991b1b; }
+    .pill.ok { background:#dcfce7; color:#166534; }
+    .pill.warn { background:#fef3c7; color:#92400e; }
+
+    nav {
+      display:flex;
+      gap:4px;
+      border-bottom:1px solid var(--line);
+      margin-bottom:18px;
+      flex-wrap:wrap;
+    }
+
+    nav button {
+      background:none;
+      border:0;
+      padding:10px 14px;
+      font:inherit;
+      color:var(--mut);
+      cursor:pointer;
+      border-bottom:2px solid transparent;
+    }
+
+    nav button.on {
+      color:var(--pri);
+      border-color:var(--pri);
+      font-weight:600;
+    }
+
+    .card {
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:16px;
+      margin-bottom:14px;
+    }
+
+    .stats {
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:10px;
+      margin-bottom:14px;
+    }
+
+    .stat {
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:12px 14px;
+      text-align:left;
+      color:var(--ink);
+      font:inherit;
+      width:100%;
+      cursor:pointer;
+    }
+
+    .stat:hover {
+      border-color:var(--pri);
+      background:#f8f8ff;
+    }
+
+    .stat b {
+      display:block;
+      font-size:24px;
+    }
+
+    .stat span {
+      color:var(--mut);
+      font-size:12px;
+    }
+
+    table {
+      width:100%;
+      border-collapse:collapse;
+    }
+
+    th,td {
+      text-align:left;
+      padding:9px 7px;
+      border-bottom:1px solid var(--line);
+      font-size:13px;
+      vertical-align:top;
+    }
+
+    th {
+      color:var(--mut);
+      font-weight:600;
+      font-size:12px;
+      white-space:nowrap;
+    }
+
+    button.b,select,input,textarea {
+      font:inherit;
+      border-radius:8px;
+      border:1px solid var(--line);
+      padding:8px 10px;
+      background:#fff;
+    }
+
+    button.b { cursor:pointer; }
+
+    button.p {
+      background:var(--pri);
+      color:#fff;
+      border-color:var(--pri);
+    }
+
+    button.b:disabled {
+      opacity:.5;
+      cursor:wait;
+    }
+
+    button.b:hover:not(:disabled) {
+      filter:brightness(.97);
+    }
+
+    .row {
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    label {
+      display:block;
+      font-size:12px;
+      color:var(--mut);
+      margin:12px 0 4px;
+    }
+
+    input[type=text],textarea,select {
+      width:100%;
+    }
+
+    input[type=checkbox] {
+      width:16px;
+      height:16px;
+      vertical-align:middle;
+      cursor:pointer;
+    }
+
+    textarea {
+      min-height:140px;
+      resize:vertical;
+    }
+
+    details {
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:12px;
+      margin-bottom:10px;
+    }
+
+    summary {
+      padding:14px 16px;
+      cursor:pointer;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      font-weight:600;
+      list-style:none;
+      gap:12px;
+    }
+
+    details .in {
+      padding:0 16px 16px;
+    }
+
+    pre {
+      background:#f3f4f6;
+      border-radius:8px;
+      padding:10px;
+      white-space:pre-wrap;
+      overflow-wrap:anywhere;
+      font-size:12px;
+      max-height:320px;
+      overflow:auto;
+      margin:10px 0 0;
+    }
+
+    .hint {
+      color:var(--mut);
+      font-size:12px;
+    }
+
+    .template-upload {
+      border:1px solid #dbe2f0;
+      background:#f9faff;
+      border-radius:12px;
+      padding:14px;
+      margin:10px 0 16px;
+    }
+    .template-upload-head {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:8px;
+    }
+    .template-upload-title {
+      color:var(--ink);
+      font-weight:650;
+      font-size:13px;
+    }
+    .template-upload-actions {
+      display:flex;
+      gap:8px;
+      align-items:center;
+      flex-wrap:wrap;
+      margin-top:10px;
+    }
+    .file-picker {
+      position:absolute;
+      width:1px;
+      height:1px;
+      padding:0;
+      margin:-1px;
+      overflow:hidden;
+      clip:rect(0,0,0,0);
+      white-space:nowrap;
+      border:0;
+    }
+    .file-drop {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      border:1px dashed #a5b4fc;
+      border-radius:10px;
+      padding:12px;
+      background:#fff;
+      cursor:pointer;
+      min-height:58px;
+      margin:0;
+      color:var(--ink);
+      transition:background .15s,border-color .15s;
+    }
+    .file-drop:hover,.file-drop.dragover {
+      border-color:var(--pri);
+      background:#f3f4ff;
+    }
+    .file-drop-icon {
+      width:36px;
+      height:36px;
+      border-radius:9px;
+      display:grid;
+      place-items:center;
+      color:var(--pri);
+      background:#eef2ff;
+      font-size:19px;
+      flex:0 0 auto;
+    }
+    .file-drop-copy { min-width:0; }
+    .file-drop-copy strong {
+      display:block;
+      font-size:13px;
+      color:var(--ink);
+    }
+    .file-drop-copy span {
+      display:block;
+      color:var(--mut);
+      font-size:11px;
+      overflow-wrap:anywhere;
+    }
+    .upload-status {
+      margin-top:9px;
+      color:var(--mut);
+      font-size:12px;
+      min-height:18px;
+      overflow-wrap:anywhere;
+    }
+    .upload-progress {
+      height:6px;
+      border-radius:99px;
+      background:#e8eaf2;
+      overflow:hidden;
+      margin-top:7px;
+      display:none;
+    }
+    .upload-progress > span {
+      display:block;
+      height:100%;
+      width:0;
+      background:var(--pri);
+      transition:width .2s ease;
+    }
+    .upload-progress.indeterminate > span {
+      width:35%;
+      animation:uploadSlide 1.1s ease-in-out infinite alternate;
+    }
+    @keyframes uploadSlide {
+      from { transform:translateX(0); }
+      to { transform:translateX(185%); }
+    }
+    .template-current {
+      margin-top:8px;
+      font-size:11px;
+      color:#166534;
+      overflow-wrap:anywhere;
+    }
+    .template-help {
+      margin-top:7px;
+      font-size:11px;
+      color:var(--mut);
+    }
+    @media(max-width:640px) {
+      .template-upload-actions button { flex:1 1 100%; }
+      .file-drop { align-items:flex-start; }
+    }
+
+    .sw {
+      display:flex;
+      gap:8px;
+      align-items:center;
+      margin-top:12px;
+    }
+
+    .count-link {
+      border:0;
+      background:transparent;
+      color:var(--pri);
+      font:inherit;
+      font-weight:600;
+      cursor:pointer;
+      text-decoration:underline;
+      padding:2px 6px;
+      min-width:28px;
+    }
+
+    .count-link:hover { color:#312e81; }
+
+    .error-text {
+      color:#991b1b;
+      white-space:pre-wrap;
+    }
+
+    .activity-table {
+      min-width:1050px;
+    }
+
+    .activity-table td {
+      vertical-align:middle;
+    }
+
+    .activity-table button {
+      white-space:nowrap;
+    }
+
+    .toolbar {
+      display:flex;
+      gap:8px;
+      align-items:center;
+      flex-wrap:wrap;
+      margin:12px 0;
+    }
+
+    .selection-count {
+      color:var(--mut);
+      font-size:12px;
+      font-weight:600;
+    }
+
+    #toast {
+      position:fixed;
+      bottom:18px;
+      left:50%;
+      transform:translateX(-50%);
+      background:#111827;
+      color:#fff;
+      padding:10px 16px;
+      border-radius:10px;
+      display:none;
+      max-width:90%;
+      z-index:99;
+      box-shadow:0 4px 18px #0002;
+    }
+
+    @media(max-width:640px) {
+      .stats { grid-template-columns:repeat(2,1fr); }
+      .wrap { padding:14px 10px 40px; }
+    }
+
+    /* =========================================================
+       SUPERTEACHER — MATTE / iOS-INSPIRED DESIGN SYSTEM
+       ========================================================= */
+    :root {
+      --bg:#f4f7fb;
+      --ink:#17233f;
+      --mut:#738099;
+      --line:#e5eaf1;
+      --pri:#249b55;
+      --pri-dark:#187a41;
+      --navy:#142b62;
+      --orange:#f15a24;
+      --blue:#2f67e8;
+      --ok:#249b55;
+      --bad:#d94b4b;
+      --warn:#c98620;
+      --surface:rgba(255,255,255,.88);
+      --shadow:0 14px 42px rgba(25,44,79,.065),0 2px 8px rgba(25,44,79,.035);
+      --shadow-soft:0 5px 20px rgba(25,44,79,.045);
+    }
+    html { scroll-behavior:smooth; }
+    body {
+      min-height:100vh;
+      background:
+        radial-gradient(ellipse at 8% 0%,rgba(47,103,232,.075),transparent 32%),
+        radial-gradient(ellipse at 94% 8%,rgba(36,155,85,.07),transparent 30%),
+        #f4f7fb;
+      color:var(--ink);
+      font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;
+      letter-spacing:-.012em;
+      -webkit-font-smoothing:antialiased;
+    }
+    .wrap { max-width:1440px; padding:34px 34px 72px; }
+    header {
+      align-items:center;
+      margin-bottom:28px;
+      padding:8px 2px 22px;
+      border-bottom:1px solid rgba(213,222,235,.8);
+    }
+    .brand-lockup { display:flex; align-items:center; gap:15px; min-width:0; }
+    .brand-mark {
+      width:54px;height:54px;border-radius:18px;display:grid;place-items:center;
+      color:#fff;font-size:17px;font-weight:850;letter-spacing:-.06em;
+      background:linear-gradient(145deg,#2aa85d 0%,#188348 58%,#142b62 100%);
+      box-shadow:0 8px 20px rgba(36,155,85,.22),inset 0 1px 0 rgba(255,255,255,.35);
+      position:relative;overflow:hidden;flex:0 0 auto;
+    }
+    .brand-mark:after {
+      content:"";position:absolute;width:34px;height:34px;border-radius:50%;
+      background:rgba(255,255,255,.16);right:-12px;top:-12px;
+    }
+    .brand-mark span { position:relative;z-index:1; }
+    .brand-kicker { color:#8490a7;font-size:10px;font-weight:800;letter-spacing:.16em;margin-bottom:3px; }
+    h1 { color:var(--navy);font-size:25px;font-weight:780;letter-spacing:-.045em;line-height:1.2; }
+    h1 span { color:var(--pri); }
+    h3 { color:var(--navy);font-size:16px;font-weight:720;letter-spacing:-.025em; }
+    .hint { color:var(--mut);font-size:12px; }
+    #conn { display:flex;align-items:center;gap:7px;margin-top:7px; }
+    .connection-dot { width:7px;height:7px;border-radius:50%;background:#aab4c5;display:inline-block; }
+    .pill {
+      border-radius:999px;padding:5px 11px;font-size:11px;font-weight:700;
+      background:#e9efff;color:#3157a5;border:1px solid rgba(49,87,165,.06);
+    }
+    .pill.ok { background:#e8f7ee;color:#187a41; }
+    .pill.bad { background:#fff0ef;color:#b83a36; }
+    .pill.warn { background:#fff6e7;color:#98600e; }
+    nav {
+      display:inline-flex;gap:5px;flex-wrap:wrap;
+      padding:5px;margin:0 0 24px;border:1px solid #e6ebf2;
+      border-radius:15px;background:rgba(255,255,255,.72);
+      box-shadow:0 3px 12px rgba(25,44,79,.035);
+      backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    }
+    nav button {
+      border:0;border-radius:11px;padding:10px 17px;color:#75819a;
+      font-size:13px;font-weight:650;cursor:pointer;transition:all .2s ease;
+    }
+    nav button:hover { color:var(--navy);background:#f2f5fa; }
+    nav button.on {
+      color:#fff;background:var(--navy);border:0;
+      box-shadow:0 4px 12px rgba(20,43,98,.18);
+    }
+    .card,.stat,details {
+      background:var(--surface);border:1px solid rgba(225,232,241,.9);
+      border-radius:19px;box-shadow:var(--shadow-soft);
+      backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    }
+    .card { padding:21px;margin-bottom:17px; }
+    .stats { grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:17px; }
+    .stat {
+      min-height:116px;padding:19px 20px;position:relative;overflow:hidden;
+      transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+    }
+    .stat:after {
+      content:"";position:absolute;width:90px;height:90px;border-radius:50%;
+      right:-34px;top:-38px;background:rgba(36,155,85,.055);
+    }
+    .stat:hover { transform:translateY(-2px);border-color:#cbd9d2;background:#fff;box-shadow:var(--shadow); }
+    .stat b { color:var(--navy);font-size:31px;font-weight:780;letter-spacing:-.05em;line-height:1.1; }
+    .stat span { display:block;margin-top:9px;color:#7b879c;font-size:12px;font-weight:600; }
+    button.b,select,input,textarea {
+      font:inherit;border-radius:11px;border:1px solid #e1e7ef;
+      padding:10px 13px;background:#fff;color:var(--ink);
+      transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+    }
+    button.b { cursor:pointer;font-size:12px;font-weight:680; }
+    button.b:hover:not(:disabled) { border-color:#c5d2e1;background:#f9fbfd;filter:none; }
+    button.b.p {
+      color:#fff;background:linear-gradient(135deg,#2aa85d,#218c4e);
+      border-color:#249b55;box-shadow:0 5px 12px rgba(36,155,85,.17);
+    }
+    button.b.p:hover:not(:disabled) { background:linear-gradient(135deg,#239b53,#187a41);box-shadow:0 7px 16px rgba(36,155,85,.22); }
+    button.b:disabled { opacity:.55;cursor:progress; }
+    input:focus,select:focus,textarea:focus,button:focus-visible {
+      outline:none;border-color:#77b992;box-shadow:0 0 0 3px rgba(36,155,85,.12);
+    }
+    label { color:#68758d;font-weight:650; }
+    input[type=checkbox] { accent-color:var(--pri); }
+    table { border-collapse:separate;border-spacing:0;width:100%; }
+    th { color:#8994a8;font-size:10px;text-transform:uppercase;letter-spacing:.075em;font-weight:750;padding:13px 10px; }
+    td { color:#33415d;font-size:12px;padding:13px 10px;border-bottom:1px solid #edf0f5; }
+    tbody tr:last-child td { border-bottom:0; }
+    tbody tr:hover td { background:rgba(242,247,250,.65); }
+    .count-link { color:var(--pri-dark);font-weight:750;text-decoration:none;border-radius:7px; }
+    .count-link:hover { color:var(--navy);background:#edf7f0; }
+    details { margin-bottom:12px;overflow:hidden; }
+    summary { padding:17px 19px;color:var(--navy);font-size:13px; }
+    details .in { padding:0 19px 20px; }
+    .template-upload { border:1px solid #e0e9e4;background:#f8fbf9;border-radius:15px;padding:16px; }
+    .file-drop { border:1px dashed #a8cbb6;border-radius:13px;background:#fff; }
+    .file-drop:hover,.file-drop.dragover { border-color:var(--pri);background:#f2faf5; }
+    .file-drop-icon { color:var(--pri-dark);background:#eaf6ee;border-radius:11px; }
+    .upload-progress > span { background:linear-gradient(90deg,#249b55,#79c58e); }
+    .template-current { color:#21834b; }
+    .toolbar { margin:17px 0; }
+    .activity-table { min-width:1120px; }
+    .activity-table th { position:sticky;top:0;background:#f9fbfd;z-index:1; }
+    .activity-table td { padding:13px 10px; }
+    .error-text { color:#b83a36;max-width:260px; }
+    pre { background:#f5f8fb;border:1px solid #e9eef4;border-radius:13px;color:#40506b;padding:15px; }
+    #toast {
+      bottom:26px;border-radius:14px;padding:13px 19px;
+      background:rgba(20,35,63,.94);box-shadow:0 12px 32px rgba(16,29,53,.2);
+      font-size:12px;font-weight:650;backdrop-filter:blur(18px);
+    }
+    .selection-count { color:#68758d;font-size:12px; }
+    .row { gap:9px; }
+    .template-help { color:#8792a5; }
+    @keyframes softEnter { from { opacity:0;transform:translateY(5px); } to { opacity:1;transform:translateY(0); } }
+    section { animation:softEnter .24s ease both; }
+    .loading-row { color:#8994a8;text-align:center;padding:24px !important; }
+    @media(max-width:850px) {
+      .wrap { padding:24px 20px 56px; }
+      .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @media(max-width:640px) {
+      .wrap { padding:18px 12px 42px; }
+      header { align-items:flex-start; }
+      h1 { font-size:20px; }
+      .brand-mark { width:46px;height:46px;border-radius:15px; }
+      nav { display:flex;width:100%; }
+      nav button { flex:1 1 auto;padding:10px 9px;font-size:11px; }
+      .stats { grid-template-columns:repeat(2,minmax(0,1fr));gap:9px; }
+      .stat { min-height:100px;padding:15px; }
+      .stat b { font-size:27px; }
+      .card { padding:15px; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      *,*:before,*:after { scroll-behavior:auto !important;animation-duration:.01ms !important;transition-duration:.01ms !important; }
+    }
+
+  </style>
+</head>
+
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true"><span>ST</span></div>
+        <div class="brand-copy">
+          <div class="brand-kicker">SUPERTEACHER EDUREFORMS</div>
+          <h1>SuperTeacher <span>Certificate Tool</span></h1>
+          <div class="hint" id="conn"><span class="connection-dot"></span> Connecting to your workspace…</div>
+        </div>
+      </div>
+    </div>
+
+    <label class="sw" style="margin:0">
+      <input type="checkbox" id="auto" onchange="toggleAuto(this)">
+      Auto-send every 10 min
+    </label>
+  </header>
+
+  <nav id="nav"></nav>
+
+  <!-- OVERVIEW -->
+  <section id="t-overview">
+
+    <div class="stats" id="stats"></div>
+
+    <div class="card">
+      <div class="row">
+
+        <select id="catSel" style="width:auto;min-width:190px">
+        </select>
+
+        <button class="b p" onclick="act('process',this)">
+          Send pending
+        </button>
+
+        <button class="b" onclick="act('test',this)">
+          Preview (no email)
+        </button>
+
+        <button class="b" onclick="act('retry',this)">
+          Retry failed
+        </button>
+
+        <button class="b" onclick="load(true)">↻ Refresh data</button>
+
+      </div>
+
+      <pre id="out" style="display:none"></pre>
+    </div>
+
+    <div class="card" style="padding:6px 16px;overflow-x:auto">
+
+      <table>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Pending</th>
+            <th>Sent</th>
+            <th>Failed</th>
+            <th>Template</th>
+          </tr>
+        </thead>
+
+        <tbody id="rows"></tbody>
+      </table>
+
+    </div>
+
+  </section>
+
+  <!-- TEMPLATES AND EMAILS -->
+  <section id="t-templates" style="display:none">
+
+    <p class="hint">
+      Open a category, upload its standalone HTML certificate
+      template and edit the email.
+
+      The uploaded HTML must contain the four editable fields.
+
+      Email placeholders:
+      <b>
+        {{TEACHER_NAME}}
+        {{SCHOOL_NAME}}
+        {{TRAINING_CATEGORY}}
+        {{CERTIFICATE_DATE}}
+        {{CERTIFICATE_ID}}
+      </b>
+    </p>
+
+    <div id="cards"></div>
+
+  </section>
+
+  <!-- ACTIVITY -->
+  <section id="t-log" style="display:none">
+
+    <div class="card">
+
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <h3 id="recordTitle">All Certificate Records</h3>
+          <div class="hint">
+            Select pending or failed records to send certificates individually or in bulk.
+          </div>
+        </div>
+
+        <button class="b" onclick="loadLog(true)">↻ Refresh records</button>
+      </div>
+
+      <div class="toolbar">
+
+        <button class="b" onclick="selectAllPending()">
+          Select all pending / failed
+        </button>
+
+        <button class="b" onclick="deselectAll()">
+          Deselect all
+        </button>
+
+        <button class="b p" onclick="sendSelected(this)">
+          Send selected
+        </button>
+
+        <span class="selection-count" id="selectedCount">
+          0 selected
+        </span>
+
+      </div>
+
+      <div style="overflow-x:auto">
+
+        <table class="activity-table">
+          <thead>
+            <tr>
+              <th>
+                <input
+                  type="checkbox"
+                  id="selectAllBox"
+                  onchange="toggleVisibleSelection(this)"
+                  title="Select all pending and failed records"
+                >
+              </th>
+              <th>Time</th>
+              <th>Teacher</th>
+              <th>Email</th>
+              <th>School</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th>Certificate</th>
+              <th>Error Details</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody id="logrows">
+            <tr>
+              <td colspan="10" class="hint">
+                Choose a dashboard count or refresh to view records.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="t-settings" style="display:none">
+
+    <div class="card">
+
+      <label>Feedback spreadsheet (link or ID)</label>
+
+      <input
+        type="text"
+        id="ssId"
+        placeholder="Paste link to the feedback spreadsheet"
+      >
+
+      <label style="margin-top:20px">
+        <b>Certificate folders (Google Drive)</b>
+      </label>
+
+      <div class="hint">
+        Paste a Drive folder link for each category.
+        Generated PDF certificates are saved in that category's folder.
+      </div>
+
+      <div id="folders"></div>
+
+      <label>
+        Default folder (used if a category folder is left empty)
+      </label>
+
+      <input
+        type="text"
+        id="folderId"
+        placeholder="Paste Drive folder link"
+      >
+
+      <div class="hint" id="folderNow" style="margin-top:6px"></div>
+
+      <div class="row" style="margin-top:14px">
+        <button class="b p" onclick="saveSet(this)">
+          Save settings
+        </button>
+      </div>
+
+    </div>
+
+  </section>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+
+let D = null;
+let currentRecordStatus = 'all';
+let currentRecordCategory = '';
+let activityLoaded = false;
+let activityLoading = false;
+let lastActivityKey = '';
+
+const $ = id => document.getElementById(id);
+
+const esc = value =>
+  String(value == null ? '' : value).replace(
+    /[&<>"']/g,
+    character => ({
+      '&':'&amp;',
+      '<':'&lt;',
+      '>':'&gt;',
+      '"':'&quot;',
+      "'":'&#39;'
+    })[character]
+  );
+
+
+/* =========================================================
+   TOAST
+========================================================= */
+
+function toast(message) {
+  const element = $('toast');
+
+  element.textContent = message;
+  element.style.display = 'block';
+
+  clearTimeout(element._timer);
+
+  element._timer = setTimeout(
+    () => element.style.display = 'none',
+    5000
+  );
+}
+
+
+/* =========================================================
+   APPS SCRIPT CALL HANDLER
+========================================================= */
+
+/* =========================================================
+   VERCEL -> APPS SCRIPT JSON API HANDLER
+========================================================= */
+
+const API_URL = 'https://script.google.com/a/macros/superteacher.in/s/AKfycbwqPew1iZ0yIB0meYgJy7Low-CpWoWECMQZtYn1YQPEtBAbmv6gc44y6d1WFG5C1gLQ/exec';
+const TOKEN_KEY = 'ste_cert_api_token';
+
+function getApiToken() {
+  let token = localStorage.getItem(TOKEN_KEY) || '';
+  if (!token) {
+    token = prompt('Enter SuperTeacher Certificate Admin Passcode:') || '';
+    if (token) localStorage.setItem(TOKEN_KEY, token.trim());
+  }
+  return token.trim();
+}
+
+function clearApiToken() {
+  localStorage.removeItem(TOKEN_KEY);
+}
+
+function call(fn, args, success, button, failure) {
+  if (button) button.disabled = true;
+
+  const token = getApiToken();
+  if (!token) {
+    if (button) button.disabled = false;
+    const msg = 'Admin passcode is required to connect.';
+    if (failure) failure(msg);
+    else toast(msg);
+    return;
+  }
+
+  fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({
+      action: fn,
+      args: args || [],
+      token: token
+    })
+  })
+    .then(res => res.json())
+    .then(payload => {
+      if (button) button.disabled = false;
+
+      if (!payload || !payload.ok) {
+        const msg = (payload && payload.error) || 'Unknown server error';
+        if (/Invalid API token/i.test(msg)) {
+          clearApiToken();
+        }
+        if (failure) failure(msg);
+        else toast('Server error: ' + msg);
+        return;
+      }
+
+      if (success) success(payload.result);
+    })
+    .catch(err => {
+      if (button) button.disabled = false;
+      const msg = err && err.message ? err.message : String(err);
+      if (failure) failure(msg);
+      else toast('Network error: ' + msg);
+    });
+}
+
+/* =========================================================
+   NAVIGATION
+========================================================= */
+
+const TABS = [
+  ['overview','Overview'],
+  ['templates','Templates & Emails'],
+  ['log','Activity'],
+  ['settings','Settings']
+];
+
+$('nav').innerHTML = TABS.map(item =>
+  `<button type="button" id="n-${item[0]}" onclick="tab('${item[0]}')">${item[1]}</button>`
+).join('');
+
+
+function tab(name) {
+  TABS.forEach(item => {
+    $('t-' + item[0]).style.display = item[0] === name ? '' : 'none';
+    $('n-' + item[0]).className = item[0] === name ? 'on' : '';
+  });
+
+  // Keep the Activity view in memory; fetch only on first visit.
+  if (name === 'log' && !activityLoaded && !activityLoading) {
+    loadLog(false);
+  }
+}
+
+
+/* =========================================================
+   LOAD CONSOLE DATA
+========================================================= */
+
+let consoleLoading = false;
+function load(force) {
+  if (consoleLoading) return;
+  consoleLoading = true;
+  const refreshButton = document.querySelector('[onclick="load(true)"]');
+  if (refreshButton) refreshButton.disabled = true;
+
+  call(
+    'getConsole',
+    [],
+    data => {
+      consoleLoading = false;
+      if (refreshButton) refreshButton.disabled = false;
+      D = data;
+      render();
+      if (force) toast('Workspace data refreshed');
+    },
+    null,
+    error => {
+      consoleLoading = false;
+      if (refreshButton) refreshButton.disabled = false;
+      $('conn').innerHTML =
+        '<span class="pill bad">Connection error</span> ' + esc(error);
+      toast('Could not load SuperTeacher Certificate Tool: ' + error);
+    }
+  );
+}
+
+
+/* =========================================================
+   RENDER DASHBOARD
+========================================================= */
+
+function render() {
+
+  if (!D) return;
+
+  $('conn').innerHTML = D.connected
+    ? '<span class="pill ok">Connected</span> ' + esc(D.spreadsheet)
+    : '<span class="pill bad">Not connected</span> ' +
+      esc(D.error || 'Check Settings');
+
+  $('auto').checked = !!D.auto;
+
+  const all = D.stats
+    ? D.stats.all
+    : {
+        total:0,
+        pending:0,
+        sent:0,
+        failed:0
+      };
+
+  const cards = [
+    ['Responses', all.total, 'all'],
+    ['Pending', all.pending, 'pending'],
+    ['Emails sent', all.sent, 'sent'],
+    ['Failed', all.failed, 'failed']
+  ];
+
+  $('stats').innerHTML = cards.map(item => `
+    <button
+      type="button"
+      class="stat"
+      onclick="openRecords('${item[2]}','')"
+    >
+      <b>${item[1]}</b>
+      <span>${item[0]}</span>
+    </button>
+  `).join('');
+
+
+  // Category selector.
+  const select = $('catSel');
+  const previousCategory = select.value;
+
+  select.innerHTML =
+    '<option value="">All categories</option>' +
+    D.categories.map(category =>
+      `<option value="${esc(category.id)}">${esc(category.label)}</option>`
+    ).join('');
+
+  select.value = previousCategory;
+
+
+  // Category-level clickable counts.
+  $('rows').innerHTML = D.categories.map(category => {
+
+    const stats =
+      D.stats && D.stats.by[category.id]
+        ? D.stats.by[category.id]
+        : {
+            pending:0,
+            sent:0,
+            failed:0
+          };
+
+    const templateStatus = !category.eligible
+      ? '<span class="pill warn">Off</span>'
+      : category.templateId
+        ? '<span class="pill ok">Ready</span>'
+        : '<span class="pill bad">Missing</span>';
+
+    return `
+      <tr>
+        <td>${esc(category.label)}</td>
+
+        <td>
+          <button
+            type="button"
+            class="count-link"
+            onclick="openRecords('pending','${esc(category.id)}')"
+          >${stats.pending}</button>
+        </td>
+
+        <td>
+          <button
+            type="button"
+            class="count-link"
+            onclick="openRecords('sent','${esc(category.id)}')"
+          >${stats.sent}</button>
+        </td>
+
+        <td>
+          <button
+            type="button"
+            class="count-link"
+            onclick="openRecords('failed','${esc(category.id)}')"
+          >${stats.failed}</button>
+        </td>
+
+        <td>${templateStatus}</td>
+      </tr>
+    `;
+
+  }).join('');
+
+
+  // Category template and email cards.
+  $('cards').innerHTML = D.categories.map(category => `
+
+    <details>
+
+      <summary>
+        <span>${esc(category.label)}</span>
+
+        ${
+          !category.eligible
+            ? '<span class="pill warn">Off</span>'
+            : category.templateId
+              ? '<span class="pill ok">Template ready</span>'
+              : '<span class="pill bad">Template missing</span>'
+        }
+
+      </summary>
+
+      <div class="in">
+
+        <label class="sw">
+          <input
+            type="checkbox"
+            id="e-${esc(category.id)}"
+            ${category.eligible ? 'checked' : ''}
+          >
+          Issue certificates for this category
+        </label>
+
+        <div class="template-upload">
+          <div class="template-upload-head">
+            <div class="template-upload-title">Certificate HTML template</div>
+            ${
+              category.templateId
+                ? '<span class="pill ok">Template installed</span>'
+                : '<span class="pill warn">Upload required</span>'
+            }
+          </div>
+
+          <input
+            class="file-picker"
+            type="file"
+            id="f-${esc(category.id)}"
+            accept=".html,.htm,text/html"
+            onchange="templateFileSelected('${esc(category.id)}',this)"
+          >
+
+          <label
+            class="file-drop"
+            id="drop-${esc(category.id)}"
+            for="f-${esc(category.id)}"
+            ondragover="templateDragOver(event,this)"
+            ondragleave="templateDragLeave(this)"
+            ondrop="templateDrop(event,'${esc(category.id)}')"
+          >
+            <span class="file-drop-icon">↑</span>
+            <span class="file-drop-copy">
+              <strong id="file-title-${esc(category.id)}">Choose an HTML certificate file</strong>
+              <span id="file-meta-${esc(category.id)}">Click here to browse, or drag and drop your .html file</span>
+            </span>
+          </label>
+
+          <div class="template-help">
+            Required fields: teacher name, school name, certificate date and certificate ID.
+            Your existing certificate design and embedded artwork are retained.
+          </div>
+
+          <div class="template-current" id="current-${esc(category.id)}">
+            ${
+              category.templateName
+                ? 'Currently active: ' + esc(category.templateName)
+                : category.templateId
+                  ? 'An HTML template is already installed.'
+                  : 'No template uploaded yet.'
+            }
+          </div>
+
+          <div class="template-upload-actions">
+            <button
+              type="button"
+              class="b p"
+              id="upload-${esc(category.id)}"
+              onclick="uploadTemplate('${esc(category.id)}',this)"
+            >Upload / Replace template</button>
+            <button
+              type="button"
+              class="b"
+              onclick="clearTemplateSelection('${esc(category.id)}')"
+            >Clear selection</button>
+          </div>
+
+          <div class="upload-progress" id="progress-${esc(category.id)}">
+            <span></span>
+          </div>
+          <div class="upload-status" id="upload-status-${esc(category.id)}" aria-live="polite">
+            Select a file, then click Upload / Replace template.
+          </div>
+        </div>
+
+        <label>Email subject</label>
+
+        <input
+          type="text"
+          id="s-${esc(category.id)}"
+          value="${esc(category.subject)}"
+        >
+
+        <label>Email message</label>
+
+        <textarea id="b-${esc(category.id)}">${esc(category.body)}</textarea>
+
+        <div class="row" style="margin-top:12px">
+
+          <button
+            type="button"
+            class="b p"
+            onclick="saveCat('${esc(category.id)}',this)"
+          >Save</button>
+
+          <button
+            type="button"
+            class="b"
+            onclick="prev('${esc(category.id)}',false,this)"
+          >Preview certificate</button>
+
+          <button
+            type="button"
+            class="b"
+            onclick="prev('${esc(category.id)}',true,this)"
+          >Send test to me</button>
+
+        </div>
+
+        <pre id="p-${esc(category.id)}" style="display:none"></pre>
+
+      </div>
+
+    </details>
+
+  `).join('');
+
+
+  // Settings values.
+  $('ssId').value = D.feedbackSpreadsheetId || '';
+  $('folderId').value = D.defaultFolderUrl || '';
+
+  $('folders').innerHTML = D.categories.map(category => `
+
+    <label>
+      ${esc(category.label)}
+      ${
+        category.folderName
+          ? ' — <b>' + esc(category.folderName) + '</b>'
+          : ''
+      }
+    </label>
+
+    <input
+      type="text"
+      id="d-${esc(category.id)}"
+      value="${esc(category.folderUrl || '')}"
+      placeholder="Paste Drive folder link"
+    >
+
+  `).join('');
+
+  $('folderNow').textContent = D.folder
+    ? 'Current default folder: ' + D.folder
+    : 'No default folder set yet. A Certificate Output folder will be created automatically if needed.';
+}
+
+
+/* =========================================================
+   SEND PENDING / PREVIEW / RETRY
+========================================================= */
+
+function act(action, button) {
+
+  const output = $('out');
+
+  output.style.display = 'block';
+  output.textContent = 'Running ' + action + '…';
+
+  call(
+    'runAction',
+    [action, $('catSel').value],
+
+    result => {
+      output.textContent =
+        String(result == null ? 'Completed.' : result);
+
+      load();
+      if (activityLoaded && $('t-log').style.display !== 'none') {
+        loadLog(true);
+      }
+    },
+
+    button,
+
+    error => {
+      output.textContent =
+        'ACTION FAILED\n\n' +
+        error +
+        '\n\nCheck Apps Script → Executions for the complete server error.';
+
+      toast('Action failed. See the result panel.');
+    }
+  );
+}
+
+
+/* =========================================================
+   AUTO SEND
+========================================================= */
+
+function toggleAuto(element) {
+
+  const requested = element.checked;
+
+  call(
+    'setAuto',
+    [requested],
+
+    result => {
+      element.checked = !!result;
+
+      toast(
+        result
+          ? 'Auto-send is ON'
+          : 'Auto-send is OFF'
+      );
+    },
+
+    null,
+
+    error => {
+      element.checked = !requested;
+      toast('Could not change auto-send: ' + error);
+    }
+  );
+}
+
+
+/* =========================================================
+   SAVE CATEGORY AND UPLOAD HTML
+========================================================= */
+
+function setUploadStatus(id, message, mode) {
+  const status = $('upload-status-' + id);
+  const progress = $('progress-' + id);
+  if (status) status.textContent = message;
+  if (progress) {
+    progress.style.display = mode ? 'block' : 'none';
+    progress.classList.toggle('indeterminate', mode === 'server');
+    const bar = progress.querySelector('span');
+    if (bar) bar.style.width = mode === 'read' ? '15%' : mode === 'server' ? '35%' : '0';
+  }
+}
+
+function templateFileSelected(id, input) {
+  const file = input && input.files ? input.files[0] : null;
+  const title = $('file-title-' + id);
+  const meta = $('file-meta-' + id);
+
+  if (!file) {
+    if (title) title.textContent = 'Choose an HTML certificate file';
+    if (meta) meta.textContent = 'Click here to browse, or drag and drop your .html file';
+    return;
+  }
+
+  if (!/\.html?$/i.test(file.name)) {
+    input.value = '';
+    toast('Please select an .html or .htm certificate file.');
+    return;
+  }
+
+  if (file.size > 8 * 1024 * 1024) {
+    input.value = '';
+    toast('This file is larger than 8 MB. Please optimise the embedded artwork and try again.');
+    return;
+  }
+
+  if (title) title.textContent = file.name;
+  if (meta) meta.textContent = (file.size / 1024 / 1024).toFixed(2) + ' MB · Ready to upload';
+  setUploadStatus(id, 'File selected. Click Upload / Replace template when ready.', '');
+}
+
+function templateDragOver(event, element) {
+  event.preventDefault();
+  element.classList.add('dragover');
+}
+
+function templateDragLeave(element) {
+  element.classList.remove('dragover');
+}
+
+function templateDrop(event, id) {
+  event.preventDefault();
+  const zone = $('drop-' + id);
+  if (zone) zone.classList.remove('dragover');
+
+  const input = $('f-' + id);
+  const file = event.dataTransfer && event.dataTransfer.files
+    ? event.dataTransfer.files[0]
+    : null;
+
+  if (!file) return;
+
+  try {
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    input.files = transfer.files;
+    templateFileSelected(id, input);
+  } catch (error) {
+    toast('Please click the upload area and choose the file from your computer.');
+  }
+}
+
+function clearTemplateSelection(id) {
+  const input = $('f-' + id);
+  if (input) input.value = '';
+  templateFileSelected(id, input);
+  setUploadStatus(id, 'Selection cleared. The currently installed template is unchanged.', '');
+}
+
+function saveCat(id, button, done) {
+  const data = {
+    eligible: $('e-' + id).checked,
+    subject: $('s-' + id).value,
+    body: $('b-' + id).value
+  };
+
+  call(
+    'saveCategory',
+    [id, data],
+    result => {
+      toast(result || 'Category settings saved');
+      if (done) done();
+      else load();
+    },
+    button,
+    error => toast('Could not save category: ' + error)
+  );
+}
+
+function uploadTemplate(id, button) {
+  const input = $('f-' + id);
+  const file = input && input.files ? input.files[0] : null;
+
+  if (!file) {
+    toast('Choose an HTML file for this category first.');
+    if (input) input.click();
+    return;
+  }
+
+  if (!/\.html?$/i.test(file.name)) {
+    toast('Please select an .html or .htm certificate file.');
+    return;
+  }
+
+  if (file.size > 8 * 1024 * 1024) {
+    toast('This file is larger than 8 MB. Please optimise the embedded artwork and try again.');
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = 'Reading file…';
+  setUploadStatus(id, 'Reading ' + file.name + '…', 'read');
+
+  const reader = new FileReader();
+
+  reader.onerror = () => {
+    button.disabled = false;
+    button.textContent = 'Upload / Replace template';
+    setUploadStatus(id, 'Could not read this file. Please choose it again.', '');
+    toast('Could not read the selected HTML file.');
+  };
+
+  reader.onprogress = event => {
+    if (event.lengthComputable) {
+      const pct = Math.max(1, Math.min(15, Math.round(event.loaded / event.total * 15)));
+      const bar = $('progress-' + id).querySelector('span');
+      if (bar) bar.style.width = pct + '%';
+    }
+  };
+
+  reader.onload = () => {
+    const base64 = String(reader.result).split(',')[1] || '';
+    if (!base64) {
+      button.disabled = false;
+      button.textContent = 'Upload / Replace template';
+      setUploadStatus(id, 'The selected file appears to be empty.', '');
+      toast('The selected HTML file is empty.');
+      return;
+    }
+
+    button.textContent = 'Uploading to Drive…';
+    setUploadStatus(id, 'File read successfully. Uploading and validating in Google Drive…', 'server');
+
+    call(
+      'uploadCategoryTemplate',
+      [id, file.name, base64],
+      result => {
+        button.disabled = false;
+        button.textContent = 'Upload / Replace template';
+        input.value = '';
+
+        const title = $('file-title-' + id);
+        const meta = $('file-meta-' + id);
+        if (title) title.textContent = 'Choose an HTML certificate file';
+        if (meta) meta.textContent = 'Click here to browse, or drag and drop your .html file';
+
+        const current = $('current-' + id);
+        if (current) current.textContent = 'Successfully installed: ' + file.name;
+
+        setUploadStatus(id, 'Upload complete. Your new template is now active for this category.', '');
+        toast('Template uploaded successfully for ' + id + '.');
+        load();
+      },
+      button,
+      error => {
+        button.disabled = false;
+        button.textContent = 'Upload / Replace template';
+        setUploadStatus(id, 'Upload failed: ' + error, '');
+        toast('HTML template upload failed: ' + error);
+      }
+    );
+  };
+
+  reader.readAsDataURL(file);
+}
+
+
+function prev(id, sendToMe, button) {
+
+  saveCat(id, button, () => {
+
+    const panel = $('p-' + id);
+
+    panel.style.display = 'block';
+    panel.textContent = 'Building certificate preview…';
+
+    call(
+      'previewTemplate',
+      [id, sendToMe],
+
+      result => {
+
+        panel.textContent =
+          'Email subject: ' + result.subject +
+          '\n\nEmail body:\n' + result.body +
+          '\n\n';
+
+        const link = document.createElement('a');
+
+        link.href = result.pdf;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = 'Open generated certificate PDF';
+
+        panel.appendChild(link);
+
+        if (sendToMe) {
+          toast('Test email request completed. Check your inbox.');
+        }
+      },
+
+      button,
+
+      error => {
+        panel.textContent =
+          'PREVIEW FAILED\n\n' + error;
+
+        toast('Preview failed: ' + error);
+      }
+    );
+
+  });
+}
+
+
+/* =========================================================
+   ACTIVITY — RECORD LIST + FILTERS
+========================================================= */
+
+function openRecords(status, categoryId, force) {
+
+  currentRecordStatus = status || 'all';
+  currentRecordCategory = categoryId || '';
+  const requestKey = currentRecordStatus + '|' + currentRecordCategory;
+
+  TABS.forEach(item => {
+
+    $('t-' + item[0]).style.display =
+      item[0] === 'log' ? '' : 'none';
+
+    $('n-' + item[0]).className =
+      item[0] === 'log' ? 'on' : '';
+
+  });
+
+  const category = currentRecordCategory && D
+    ? D.categories.find(item => item.id === currentRecordCategory)
+    : null;
+
+  const heading = currentRecordStatus === 'all'
+    ? 'All Certificate Records'
+    : currentRecordStatus.charAt(0).toUpperCase() +
+      currentRecordStatus.slice(1);
+
+  $('recordTitle').textContent =
+    heading + (category ? ' — ' + category.label : '');
+
+  if (!force && activityLoaded && lastActivityKey === requestKey) {
+    return;
+  }
+  if (activityLoading) return;
+  activityLoading = true;
+  $('selectedCount').textContent = '0 selected';
+  $('selectAllBox').checked = false;
+
+  $('logrows').innerHTML =
+    '<tr><td colspan="10" class="loading-row">Loading activity records…</td></tr>';
+
+  call(
+    'getCategoryRecords',
+    [currentRecordStatus, currentRecordCategory],
+
+    records => {
+
+      activityLoading = false;
+      activityLoaded = true;
+      lastActivityKey = requestKey;
+
+      if (!records || !records.length) {
+        $('logrows').innerHTML =
+          '<tr><td colspan="10" class="hint">No matching records found.</td></tr>';
+
+        updateSelectedCount();
+        return;
+      }
+
+      $('logrows').innerHTML = records.map(record => {
+
+        const canSend =
+          record.status === 'Pending' ||
+          record.status === 'Failed';
+
+        const checkbox = canSend
+          ? `
+            <input
+              type="checkbox"
+              class="record-check"
+              data-key="${esc(record.key)}"
+              onchange="updateSelectedCount()"
+            >
+          `
+          : '';
+
+        const certificate = record.certificateUrl
+          ? `
+            <a
+              href="${esc(record.certificateUrl)}"
+              target="_blank"
+              rel="noopener"
+            >Open PDF</a>
+          `
+          : 'Not generated';
+
+        const action = canSend
+          ? `
+            <button
+              type="button"
+              class="b p"
+              data-send-key="${esc(record.key)}"
+              onclick="sendOneFromButton(this)"
+            >Send</button>
+          `
+          : record.status === 'Sent'
+            ? '<span class="pill ok">Sent</span>'
+            : '<span class="pill warn">Locked</span>';
+
+        return `
+          <tr>
+            <td>${checkbox}</td>
+            <td>${esc(record.timestamp)}</td>
+            <td>${esc(record.name)}</td>
+            <td>${esc(record.email)}</td>
+            <td>${esc(record.school)}</td>
+            <td>${esc(record.category)}</td>
+            <td>${esc(record.status)}</td>
+            <td>${certificate}</td>
+            <td class="error-text">${esc(record.error)}</td>
+            <td>${action}</td>
+          </tr>
+        `;
+
+      }).join('');
+
+      updateSelectedCount();
+
+    },
+
+    null,
+
+    error => {
+      activityLoading = false;
+      $('logrows').innerHTML = `
+        <tr>
+          <td colspan="10" class="error-text">
+            Could not load records: ${esc(error)}
+          </td>
+        </tr>
+      `;
+    }
+  );
+}
+
+
+function loadLog(force) {
+  openRecords(
+    currentRecordStatus || 'all',
+    currentRecordCategory || '',
+    !!force
+  );
+}
+
+
+/* =========================================================
+   ACTIVITY — SELECTION CONTROLS
+========================================================= */
+
+function getSelectedKeys() {
+
+  return Array.from(
+    document.querySelectorAll('.record-check:checked')
+  ).map(box => box.dataset.key);
+
+}
+
+
+function updateSelectedCount() {
+
+  const boxes = Array.from(
+    document.querySelectorAll('.record-check')
+  );
+
+  const selected = boxes.filter(
+    box => box.checked
+  ).length;
+
+  $('selectedCount').textContent =
+    selected + ' selected';
+
+  $('selectAllBox').checked =
+    boxes.length > 0 &&
+    selected === boxes.length;
+
+}
+
+
+function selectAllPending() {
+
+  document.querySelectorAll('.record-check').forEach(box => {
+    box.checked = true;
+  });
+
+  updateSelectedCount();
+
+}
+
+
+function deselectAll() {
+
+  document.querySelectorAll('.record-check').forEach(box => {
+    box.checked = false;
+  });
+
+  $('selectAllBox').checked = false;
+
+  updateSelectedCount();
+
+}
+
+
+function toggleVisibleSelection(masterBox) {
+
+  document.querySelectorAll('.record-check').forEach(box => {
+    box.checked = masterBox.checked;
+  });
+
+  updateSelectedCount();
+
+}
+
+
+/* =========================================================
+   ACTIVITY — INDIVIDUAL SEND
+========================================================= */
+
+function sendOneFromButton(button) {
+
+  const key = button.dataset.sendKey;
+
+  if (!key) {
+    toast('Could not identify this certificate record.');
+    return;
+  }
+
+  sendCertificateKeys(
+    [key],
+    button,
+    'Send this certificate to the teacher?'
+  );
+
+}
+
+
+/* =========================================================
+   ACTIVITY — BULK SEND
+========================================================= */
+
+function sendSelected(button) {
+
+  const keys = getSelectedKeys();
+
+  if (!keys.length) {
+    toast('Select at least one Pending or Failed record.');
+    return;
+  }
+
+  sendCertificateKeys(
+    keys,
+    button,
+    'Send certificates to ' + keys.length +
+    ' selected teacher record(s)?'
+  );
+
+}
+
+
+/* =========================================================
+   ACTIVITY — COMMON SEND HANDLER
+========================================================= */
+
+function sendCertificateKeys(keys, button, confirmation) {
+
+  if (!confirm(
+    confirmation +
+    '\n\nThis will send real emails with PDF attachments.'
+  )) {
+    return;
+  }
+
+  call(
+    'sendSelectedCertificates',
+    [keys],
+
+    result => {
+
+      const sent = Number(result && result.sent || 0);
+      const failed = Number(result && result.failed || 0);
+      const skipped = Number(result && result.skipped || 0);
+
+      let summary =
+        'CERTIFICATE DISPATCH RESULTS\n\n' +
+        'Successfully sent: ' + sent + '\n' +
+        'Failed: ' + failed + '\n' +
+        'Skipped: ' + skipped;
+
+      (result && result.results || []).forEach(item => {
+
+        summary +=
+          '\n\n' +
+          (item.name || item.key || 'Teacher') +
+          ' — ' +
+          item.status +
+          (item.message ? ': ' + item.message : '');
+
+      });
+
+      toast(
+        'Dispatch completed. Sent: ' +
+        sent +
+        ', Failed: ' +
+        failed +
+        ', Skipped: ' +
+        skipped
+      );
+
+      // Keep the table visible and refresh only the two data views that changed.
+      $('logrows').innerHTML = `
+        <tr><td colspan="10"><pre>${esc(summary)}</pre></td></tr>
+      `;
+      load();
+      activityLoaded = false;
+      lastActivityKey = '';
+      openRecords(
+        currentRecordStatus || 'all',
+        currentRecordCategory || '',
+        true
+      );
+
+    },
+
+    button,
+
+    error => {
+
+      toast('Sending failed: ' + error);
+      loadLog(true);
+
+    }
+  );
+
+}
+
+
+/* =========================================================
+   SAVE SETTINGS
+========================================================= */
+
+function saveSet(button) {
+
+  if (!D || !D.categories) {
+    toast('Console is still loading. Refresh and try again.');
+    return;
+  }
+
+  const folders = {};
+
+  D.categories.forEach(category => {
+    folders[category.id] =
+      $('d-' + category.id).value.trim();
+  });
+
+  const settings = {
+    ssId: $('ssId').value.trim(),
+    folderId: $('folderId').value.trim(),
+    folders: folders
+  };
+
+  call(
+    'saveSettings',
+    [settings],
+
+    result => {
+      toast(result || 'Settings saved');
+      load();
+    },
+
+    button,
+
+    error => {
+      toast('Settings were not saved: ' + error);
+    }
+  );
+}
+
+
+/* =========================================================
+   INITIALISE
+========================================================= */
+
+tab('overview');
+load();
+
+</script>
+</body>
+</html>
