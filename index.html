@@ -1433,6 +1433,28 @@ section.tab-enter {
   to { opacity: 1; transform: translate(-50%, 0) scale(1); }
 }
 
+.brand-logo-wrap {
+  background: #fff;
+  border: 1px solid rgba(215, 224, 236, 0.85);
+  border-radius: 16px;
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 20px rgba(20, 43, 98, 0.055);
+  flex: 0 0 auto;
+}
+.brand-logo {
+  height: 44px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+.ios-switch-wrap {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  line-height: 1 !important;
+}
 </style>
 
 </head>
@@ -1451,13 +1473,8 @@ section.tab-enter {
 
 <div class="brand-lockup">
 
-<div class="brand-mark" aria-hidden="true">
-  <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M16 4L28 10L16 16L4 10L16 4Z" fill="white" fill-opacity="0.95"/>
-    <path d="M8.5 13.5V20.2C8.5 22.8 11.9 25.2 16 25.2C20.1 25.2 23.5 22.8 23.5 20.2V13.5L16 17.3L8.5 13.5Z" fill="white" fill-opacity="0.78"/>
-    <circle cx="26.5" cy="18" r="2.1" fill="#86efac"/>
-    <path d="M26.5 11V16.5" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
-  </svg>
+<div class="brand-logo-wrap">
+  <img src="C:\Users\Asus\superteacher-certificates_DB\superteacher.png" alt="SuperTeacher – Creating Creators" class="brand-logo">
 </div>
 <div class="brand-copy">
 
@@ -1480,7 +1497,7 @@ section.tab-enter {
     <input type="checkbox" id="auto" onchange="toggleAuto(this)">
     <span class="ios-slider"></span>
   </span>
-  Auto-send every 10 min
+  <span>Auto-send every 10 min</span>
 </label>
 
 </header>
