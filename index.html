@@ -12,6 +12,8 @@
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
 
 
 <style>
@@ -1613,6 +1615,106 @@ Retry failed
 
 
 </section>
+<!-- MANUAL DISPATCH -->
+<section id="t-manual" style="display:none">
+  <div class="card">
+    <h3>Manual Certificate Dispatch</h3>
+    <p class="hint" style="margin-top:-6px">
+      Upload an Excel/CSV file or paste a Google Sheet link, attach an HTML certificate template, verify the preview list, and send certificates in one click.
+    </p>
+
+    <div class="row" style="gap:16px;align-items:stretch;margin-top:14px">
+      <!-- Option A: Excel / CSV upload -->
+      <div style="flex:1 1 280px" class="template-upload" style="margin:0">
+        <div class="template-upload-title" style="margin-bottom:8px">1A. Upload Excel / CSV</div>
+        <input
+          class="file-picker"
+          type="file"
+          id="man-file"
+          accept=".xlsx,.xls,.csv"
+          onchange="manualFileSelected(this)"
+        >
+        <label class="file-drop" for="man-file">
+          <span class="file-drop-icon">↑</span>
+          <span class="file-drop-copy">
+            <strong id="man-file-title">Choose .xlsx, .xls, or .csv</strong>
+            <span id="man-file-meta">Needs Name & Email columns (School optional)</span>
+          </span>
+        </label>
+      </div>
+
+      <!-- Option B: Google Sheet link -->
+      <div style="flex:1 1 280px" class="template-upload" style="margin:0">
+        <div class="template-upload-title" style="margin-bottom:8px">1B. Or paste Google Sheet link</div>
+        <input
+          type="text"
+          id="man-sheet-url"
+          placeholder="https://docs.google.com/spreadsheets/d/..."
+          style="margin-bottom:10px"
+        >
+        <button type="button" class="b" onclick="loadManualSheet(this)">Load Sheet Rows</button>
+      </div>
+    </div>
+
+    <!-- Step 2: HTML Template -->
+    <div class="template-upload" style="margin-top:14px">
+      <div class="template-upload-title" style="margin-bottom:8px">2. Certificate HTML Template</div>
+      <input
+        class="file-picker"
+        type="file"
+        id="man-tpl"
+        accept=".html,.htm,text/html"
+        onchange="manualTplSelected(this)"
+      >
+      <label class="file-drop" for="man-tpl">
+        <span class="file-drop-icon">↑</span>
+        <span class="file-drop-copy">
+          <strong id="man-tpl-title">Choose an HTML certificate template</strong>
+          <span id="man-tpl-meta">Supports {{TEACHER_NAME}}, {{SCHOOL_NAME}}, {{CERTIFICATE_DATE}}, {{CERTIFICATE_ID}}</span>
+        </span>
+      </label>
+    </div>
+
+    <!-- Step 3: Email Subject & Body -->
+    <label>3. Email Subject</label>
+    <input type="text" id="man-subject" value="Your Certificate of Participation — SuperTeacher">
+
+    <label>Email Message</label>
+    <textarea id="man-body" style="min-height:110px">Dear {{TEACHER_NAME}},
+
+Thank you for participating! Please find your certificate attached.
+
+Warm regards,
+SuperTeacher EduReforms</textarea>
+
+    <div class="row" style="margin-top:14px">
+      <button type="button" class="b p" id="man-send-btn" onclick="sendManual(this)">
+        Send All Certificates
+      </button>
+      <button type="button" class="b" onclick="clearManual()">Clear</button>
+      <span class="selection-count" id="man-count">0 recipients loaded</span>
+    </div>
+
+    <pre id="man-out" style="display:none"></pre>
+  </div>
+
+  <!-- Preview Table -->
+  <div class="card" style="padding:6px 16px;overflow-x:auto">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>School</th>
+        </tr>
+      </thead>
+      <tbody id="man-rows">
+        <tr><td colspan="4" class="hint">Upload an Excel/CSV file or load a Google Sheet to preview recipients.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
 
 
 
@@ -2151,6 +2253,8 @@ NAVIGATION
 const TABS = [
 
 ['overview','Overview'],
+
+['manual', 'Manual Dispatch'],
 
 ['templates','Templates & Emails'],
 
@@ -4202,19 +4306,177 @@ toast('Settings were not saved: ' + error);
 
 
 
-/* =========================================================
-
-INITIALISE
-
-========================================================= */
-
-
+/* INITIALISE ========================================================= */
 
 tab('overview');
 
 load();
 
 
+/* =========================================================
+   MANUAL DISPATCH (EXCEL / CSV / SHEET -> CERTIFICATES)
+========================================================= */
+
+let manualRows = [];
+let manualTplBase64 = '';
+
+function renderManualRows() {
+  $('man-count').textContent = manualRows.length + ' recipient(s) loaded';
+  if (!manualRows.length) {
+    $('man-rows').innerHTML =
+      '<tr><td colspan="4" class="hint">Upload an Excel/CSV file or load a Google Sheet to preview recipients.</td></tr>';
+    return;
+  }
+  $('man-rows').innerHTML = manualRows.map((r, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${esc(r.name)}</td>
+      <td>${esc(r.email)}</td>
+      <td>${esc(r.school || '')}</td>
+    </tr>
+  `).join('');
+}
+
+function manualFileSelected(input) {
+  const file = input && input.files ? input.files[0] : null;
+  if (!file) return;
+
+  $('man-file-title').textContent = file.name;
+  $('man-file-meta').textContent = (file.size / 1024).toFixed(1) + ' KB · Reading…';
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const wb = XLSX.read(data, { type: 'array' });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const json = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+
+      if (!json.length) {
+        toast('No data rows found in that file.');
+        return;
+      }
+
+      const keys = Object.keys(json[0]);
+      const findKey = patterns =>
+        keys.find(k => patterns.some(p => k.toLowerCase().includes(p)));
+
+      const nameKey = findKey(['name', 'teacher', 'participant']);
+      const emailKey = findKey(['email', 'mail']);
+      const schoolKey = findKey(['school', 'institution', 'org']);
+
+      if (!nameKey || !emailKey) {
+        toast('Could not find Name or Email columns. Found: ' + keys.join(', '));
+        return;
+      }
+
+      manualRows = json
+        .map(row => ({
+          name: String(row[nameKey] || '').trim(),
+          email: String(row[emailKey] || '').trim(),
+          school: schoolKey ? String(row[schoolKey] || '').trim() : ''
+        }))
+        .filter(r => r.name && r.email && r.email.includes('@'));
+
+      $('man-file-meta').textContent = manualRows.length + ' valid row(s) loaded';
+      renderManualRows();
+      toast('Loaded ' + manualRows.length + ' recipient(s) from ' + file.name);
+    } catch (err) {
+      toast('Could not parse file: ' + err.message);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function loadManualSheet(button) {
+  const url = $('man-sheet-url').value.trim();
+  if (!url) {
+    toast('Paste a Google Sheet link or ID first.');
+    return;
+  }
+
+  call('readManualSheet', [url], rows => {
+    manualRows = Array.isArray(rows) ? rows : [];
+    renderManualRows();
+    toast('Loaded ' + manualRows.length + ' recipient(s) from Google Sheet');
+  }, button, err => {
+    toast('Could not read sheet: ' + err);
+  });
+}
+
+function manualTplSelected(input) {
+  const file = input && input.files ? input.files[0] : null;
+  if (!file) return;
+
+  if (!/\.html?$/i.test(file.name)) {
+    input.value = '';
+    toast('Please select an .html or .htm template file.');
+    return;
+  }
+
+  $('man-tpl-title').textContent = file.name;
+  $('man-tpl-meta').textContent = 'Reading template…';
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    manualTplBase64 = String(reader.result).split(',')[1] || '';
+    $('man-tpl-meta').textContent = (file.size / 1024).toFixed(1) + ' KB · Ready to send';
+    toast('Template ready: ' + file.name);
+  };
+  reader.readAsDataURL(file);
+}
+
+function sendManual(button) {
+  if (!manualRows.length) {
+    toast('Load recipient rows first (Excel/CSV or Google Sheet).');
+    return;
+  }
+  if (!manualTplBase64) {
+    toast('Upload an HTML certificate template first.');
+    return;
+  }
+  if (!confirm('Send certificates to ' + manualRows.length + ' recipient(s)?\n\nThis will send real emails with PDF attachments.')) {
+    return;
+  }
+
+  const out = $('man-out');
+  out.style.display = 'block';
+  out.textContent = 'Sending ' + manualRows.length + ' certificate(s)…';
+
+  call('sendManualBatch', [{
+    rows: manualRows,
+    templateBase64: manualTplBase64,
+    subject: $('man-subject').value.trim(),
+    body: $('man-body').value
+  }], result => {
+    const sent = Number(result && result.sent || 0);
+    const failed = Number(result && result.failed || 0);
+    let summary = 'MANUAL DISPATCH RESULTS\n\nSent: ' + sent + '\nFailed: ' + failed;
+    (result && result.results || []).forEach(item => {
+      summary += '\n\n' + item.name + ' (' + item.email + ') — ' + item.status +
+        (item.message ? ': ' + item.message : '');
+    });
+    out.textContent = summary;
+    toast('Done! Sent: ' + sent + ', Failed: ' + failed);
+  }, button, err => {
+    out.textContent = 'DISPATCH FAILED\n\n' + err;
+    toast('Manual dispatch failed: ' + err);
+  });
+}
+
+function clearManual() {
+  manualRows = [];
+  manualTplBase64 = '';
+  $('man-file').value = '';
+  $('man-tpl').value = '';
+  $('man-sheet-url').value = '';
+  $('man-file-title').textContent = 'Choose .xlsx, .xls, or .csv';
+  $('man-file-meta').textContent = 'Needs Name & Email columns (School optional)';
+  $('man-tpl-title').textContent = 'Choose an HTML certificate template';
+  $('man-tpl-meta').textContent = 'Supports {{TEACHER_NAME}}, {{SCHOOL_NAME}}, {{CERTIFICATE_DATE}}, {{CERTIFICATE_ID}}';
+  $('man-out').style.display = 'none';
+  renderManualRows();
+}
 
 </script>
 
