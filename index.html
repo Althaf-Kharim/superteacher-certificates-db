@@ -38,9 +38,6 @@
 
 
 
-*{ box-sizing:border-box; }.
-
-
 body {
 
 margin:0;
@@ -1480,11 +1477,10 @@ section.tab-enter {
 
 <label class="ios-switch-wrap" for="auto">
   <span class="ios-switch">
-
-<input type="checkbox" id="auto" onchange="toggleAuto(this)">
-
-Auto-send every 10 min
-
+    <input type="checkbox" id="auto" onchange="toggleAuto(this)">
+    <span class="ios-slider"></span>
+  </span>
+  Auto-send every 10 min
 </label>
 
 </header>
@@ -2152,7 +2148,7 @@ function moveNavThumb(name) {
   const thumb = $('navThumb');
   if (!btn || !thumb) return;
   thumb.style.width = btn.offsetWidth + 'px';
-  thumb.style.transform = `translateX(${btn.offsetLeft - 5}px)`;
+ thumb.style.transform = `translateX(${btn.offsetLeft - 5}px)`;
 }
 
 function tab(name) {
