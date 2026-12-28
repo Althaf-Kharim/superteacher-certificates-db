@@ -1556,7 +1556,15 @@ Retry failed
 
 <button class="b" onclick="load(true)">↻ Refresh data</button>
 
-
+<a
+  href="https://docs.google.com/spreadsheets/d/10asvhd8nCt_2_FG3P7FfnNWV1sAyVLoFyHspsejAuuE/edit?usp=sharing"
+  target="_blank"
+  rel="noopener noreferrer"
+  class="b"
+  style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;"
+>
+  Open full sheet ↗
+</a>
 
 </div>
 
@@ -2279,14 +2287,8 @@ if (!D) return;
 
 
 $('conn').innerHTML = D.connected
-
-? '<span class="pill ok">Connected</span> ' + esc(D.spreadsheet)
-
-: '<span class="pill bad">Not connected</span> ' +
-
-esc(D.error || 'Check Settings');
-
-
+  ? '<span class="pill ok">Connected</span> <a href="https://docs.google.com/spreadsheets/d/10asvhd8nCt_2_FG3P7FfnNWV1sAyVLoFyHspsejAuuE/edit?usp=sharing" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">' + esc(D.spreadsheet) + ' ↗</a>'
+  : '<span class="pill bad">Not connected</span> ' + esc(D.error || 'Check Settings');
 
 $('auto').checked = !!D.auto;
 
