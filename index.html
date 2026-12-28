@@ -385,6 +385,7 @@ SuperTeacher EduReforms</textarea>
 
     <div class="row" style="margin-top:14px">
       <button type="button" class="b p" id="man-send-btn" onclick="sendManual(this)">Send Selected Certificates</button>
+      <button type="button" class="b" onclick="addManualRow()">+ Add Row Manually</button>
       <button type="button" class="b" onclick="selectAllManual(true)">Select all</button>
       <button type="button" class="b" onclick="selectAllManual(false)">Deselect all</button>
       <button type="button" class="b" onclick="clearManual()">Clear</button>
@@ -406,10 +407,11 @@ SuperTeacher EduReforms</textarea>
           <th>Email</th>
           <th>School</th>
           <th>Reason / Participation</th>
+          <th style="width:44px"></th>
         </tr>
       </thead>
       <tbody id="man-rows">
-        <tr><td colspan="6" class="hint">Upload an Excel/CSV file or load a Google Sheet to preview and select recipients.</td></tr>
+        <tr><td colspan="7" class="hint">Upload an Excel/CSV file, load a Google Sheet, or click <b>+ Add Row Manually</b> to start.</td></tr>
       </tbody>
     </table>
   </div>
@@ -927,9 +929,27 @@ function selectAllManual(checked) {
   updateManualCount();
 }
 
+function updateManualField(idx, field, value) {
+  if (manualRows[idx]) {
+    manualRows[idx][field] = value;
+  }
+}
+
+function addManualRow() {
+  manualRows.push({ name: '', email: '', school: '', reason: '' });
+  renderManualRows();
+  const inputs = document.querySelectorAll('.man-name-input');
+  if (inputs.length) inputs[inputs.length - 1].focus();
+}
+
+function removeManualRow(idx) {
+  manualRows.splice(idx, 1);
+  renderManualRows();
+}
+
 function renderManualRows() {
   if (!manualRows.length) {
-    $('man-rows').innerHTML = '<tr><td colspan="6" class="hint">Upload an Excel/CSV file or load a Google Sheet to preview and select recipients.</td></tr>';
+    $('man-rows').innerHTML = '<tr><td colspan="7" class="hint">Upload an Excel/CSV file, load a Google Sheet, or click <b>+ Add Row Manually</b> to start.</td></tr>';
     updateManualCount();
     return;
   }
@@ -937,10 +957,11 @@ function renderManualRows() {
     <tr>
       <td><input type="checkbox" class="man-check" data-idx="${i}" checked onchange="updateManualCount()"></td>
       <td>${i + 1}</td>
-      <td>${esc(r.name)}</td>
-      <td>${esc(r.email)}</td>
-      <td>${r.school ? esc(r.school) : '<span class="hint">—</span>'}</td>
-      <td>${r.reason ? esc(r.reason) : '<span class="hint">—</span>'}</td>
+      <td><input type="text" class="man-name-input" value="${esc(r.name)}" placeholder="Teacher Name" oninput="updateManualField(${i}, 'name', this.value)" style="min-width:150px"></td>
+      <td><input type="text" value="${esc(r.email)}" placeholder="teacher@school.com" oninput="updateManualField(${i}, 'email', this.value)" style="min-width:190px"></td>
+      <td><input type="text" value="${esc(r.school || '')}" placeholder="School Name" oninput="updateManualField(${i}, 'school', this.value)" style="min-width:160px"></td>
+      <td><input type="text" value="${esc(r.reason || '')}" placeholder="Training / Workshop" oninput="updateManualField(${i}, 'reason', this.value)" style="min-width:170px"></td>
+      <td><button type="button" class="b" onclick="removeManualRow(${i})" title="Remove row">✕</button></td>
     </tr>
   `).join('');
   updateManualCount();
