@@ -239,7 +239,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible {
 
 .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
 label { display:block; font-size:12px; color:var(--navy); font-weight:650; margin:12px 0 5px; }
-input[type=text],input[type=email],textarea,select { width:100%; }
+input[type=text],input[type=email],input[type=number],textarea,select { width:100%; }
 input[type=checkbox] { width:16px; height:16px; vertical-align:middle; cursor:pointer; accent-color:var(--pri); }
 textarea { min-height:130px; resize:vertical; }
 
@@ -282,6 +282,8 @@ details .in { padding:0 20px 20px; }
 .activity-table button { white-space:nowrap; }
 .toolbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:16px 0; }
 .selection-count { color:#475569; font-size:12px; font-weight:700; }
+.flag-bad { border-color:#fca5a5 !important; background:#fef2f2 !important; }
+.flag-warn { border-color:#fcd34d !important; background:#fffbeb !important; }
 pre { background:#f8fafc; border:1px solid #e2e8f0; border-radius:13px; color:#334155; padding:14px; white-space:pre-wrap; overflow-wrap:anywhere; font-size:12px; max-height:320px; overflow:auto; margin:12px 0 0; }
 .loading-row { color:#8994a8; text-align:center; padding:24px !important; }
 
@@ -475,6 +477,88 @@ SuperTeacher EduReforms</textarea>
     </div>
 
     <pre id="man-out" style="display:none"></pre>
+  </div>
+
+  <!-- MANDATORY RANGE BULK FILL + FILTERS -->
+  <div class="card" style="padding:16px 18px;margin-bottom:12px">
+    <div class="row" style="gap:10px;align-items:end;flex-wrap:wrap">
+      <div style="min-width:175px;flex:0 1 200px">
+        <label style="margin:0 0 4px">Bulk fill column</label>
+        <select id="man-bulk-field">
+          <option value="reason">Reason / Participation</option>
+          <option value="school">School</option>
+        </select>
+      </div>
+      <div style="width:95px">
+        <label style="margin:0 0 4px">From row</label>
+        <input type="number" id="man-bulk-from" min="1" value="1" onkeydown="if(event.key==='Enter'){event.preventDefault();applyBulkFill();}">
+      </div>
+      <div style="width:95px">
+        <label style="margin:0 0 4px">To row</label>
+        <input type="number" id="man-bulk-to" min="1" placeholder="End" onkeydown="if(event.key==='Enter'){event.preventDefault();applyBulkFill();}">
+      </div>
+      <div style="flex:1 1 240px;min-width:210px">
+        <label style="margin:0 0 4px">Value to fill (press Enter)</label>
+        <input type="text" id="man-bulk-val" placeholder="e.g. CPD Program, Robotics Workshop, LMS Training" onkeydown="if(event.key==='Enter'){event.preventDefault();applyBulkFill();}">
+      </div>
+      <label class="sw" style="margin:0 4px 4px 0">
+        <input type="checkbox" id="man-bulk-selected-only"> Checked only
+      </label>
+      <div class="row" style="gap:6px;margin-bottom:2px">
+        <button type="button" class="b p" onclick="applyBulkFill()">Apply range</button>
+        <button type="button" class="b" onclick="fillBulkFromSelected()">Copy from checked row</button>
+      </div>
+    </div>
+
+    <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+
+    <div class="row" style="gap:10px;align-items:end;flex-wrap:wrap">
+      <div style="flex:1 1 210px;min-width:190px">
+        <label style="margin:0 0 4px">Search / Keyword</label>
+        <input type="text" id="man-filter-q" placeholder="Name, email, school, or reason..." oninput="renderManualRows()">
+      </div>
+      <div style="min-width:170px;flex:0 1 210px">
+        <label style="margin:0 0 4px">School filter</label>
+        <select id="man-filter-school" onchange="renderManualRows()">
+          <option value="">All schools</option>
+        </select>
+      </div>
+      <div style="min-width:170px;flex:0 1 210px">
+        <label style="margin:0 0 4px">Reason filter</label>
+        <select id="man-filter-reason" onchange="renderManualRows()">
+          <option value="">All reasons</option>
+        </select>
+      </div>
+      <div style="width:90px">
+        <label style="margin:0 0 4px">View # from</label>
+        <input type="number" id="man-filter-from" min="1" placeholder="1" oninput="renderManualRows()">
+      </div>
+      <div style="width:90px">
+        <label style="margin:0 0 4px">View # to</label>
+        <input type="number" id="man-filter-to" min="1" placeholder="End" oninput="renderManualRows()">
+      </div>
+      <div style="min-width:175px;flex:0 1 195px">
+        <label style="margin:0 0 4px">Check / Quality filter</label>
+        <select id="man-filter-flag" onchange="renderManualRows()">
+          <option value="all">All rows</option>
+          <option value="checked">Checked only</option>
+          <option value="unchecked">Unchecked only</option>
+          <option value="bad-email">Invalid / missing email</option>
+          <option value="dup-email">Duplicate emails</option>
+          <option value="blank-reason">Blank reason</option>
+          <option value="blank-school">Blank school</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:12px;justify-content:space-between">
+      <div class="row" style="gap:6px">
+        <button type="button" class="b" onclick="selectFilteredManual(true)">Select filtered</button>
+        <button type="button" class="b" onclick="selectFilteredManual(false)">Deselect filtered</button>
+        <button type="button" class="b" onclick="resetManualFilters()">Clear filters</button>
+      </div>
+      <span class="selection-count" id="man-filter-count">Showing 0 of 0</span>
+    </div>
   </div>
 
   <div class="card" style="padding:6px 16px;overflow-x:auto">
@@ -1107,6 +1191,92 @@ let manualTplBase64 = '';
 let manualTplMode = 'builtin';
 let manualTplExt = '';
 
+function isValidEmail_(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || '').trim());
+}
+
+function getDuplicateEmailSet_() {
+  const counts = new Map();
+  manualRows.forEach(r => {
+    const e = String(r.email || '').trim().toLowerCase();
+    if (e) counts.set(e, (counts.get(e) || 0) + 1);
+  });
+  const dups = new Set();
+  counts.forEach((cnt, e) => { if (cnt > 1) dups.add(e); });
+  return dups;
+}
+
+function syncManualFilterDropdowns_() {
+  const schoolSel = $('man-filter-school');
+  const reasonSel = $('man-filter-reason');
+  if (!schoolSel || !reasonSel) return;
+
+  const prevSchool = schoolSel.value;
+  const prevReason = reasonSel.value;
+
+  const schools = Array.from(new Set(manualRows.map(r => String(r.school || '').trim()).filter(Boolean)))
+    .sort((a, b) => a.localeCompare(b));
+  const reasons = Array.from(new Set(manualRows.map(r => String(r.reason || '').trim()).filter(Boolean)))
+    .sort((a, b) => a.localeCompare(b));
+
+  schoolSel.innerHTML = '<option value="">All schools</option>' +
+    '<option value="__BLANK__">(Blank school)</option>' +
+    schools.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  schoolSel.value = schools.includes(prevSchool) || prevSchool === '__BLANK__' ? prevSchool : '';
+
+  reasonSel.innerHTML = '<option value="">All reasons</option>' +
+    '<option value="__BLANK__">(Blank reason)</option>' +
+    reasons.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
+  reasonSel.value = reasons.includes(prevReason) || prevReason === '__BLANK__' ? prevReason : '';
+}
+
+function getFilteredManualIndices_() {
+  const q = String(($('man-filter-q') && $('man-filter-q').value) || '').trim().toLowerCase();
+  const schoolFilter = ($('man-filter-school') && $('man-filter-school').value) || '';
+  const reasonFilter = ($('man-filter-reason') && $('man-filter-reason').value) || '';
+  const flagFilter = ($('man-filter-flag') && $('man-filter-flag').value) || 'all';
+
+  const fromRaw = parseInt($('man-filter-from') && $('man-filter-from').value, 10);
+  const toRaw = parseInt($('man-filter-to') && $('man-filter-to').value, 10);
+  const minRow = Number.isFinite(fromRaw) && fromRaw > 0 ? fromRaw : 1;
+  const maxRow = Number.isFinite(toRaw) && toRaw > 0 ? toRaw : manualRows.length;
+
+  const dupEmails = getDuplicateEmailSet_();
+  const indices = [];
+
+  manualRows.forEach((r, i) => {
+    const rowNum = i + 1;
+    if (rowNum < minRow || rowNum > maxRow) return;
+
+    const school = String(r.school || '').trim();
+    const reason = String(r.reason || '').trim();
+    const email = String(r.email || '').trim();
+
+    if (schoolFilter === '__BLANK__' && school) return;
+    if (schoolFilter && schoolFilter !== '__BLANK__' && school !== schoolFilter) return;
+
+    if (reasonFilter === '__BLANK__' && reason) return;
+    if (reasonFilter && reasonFilter !== '__BLANK__' && reason !== reasonFilter) return;
+
+    const checked = r._checked !== false;
+    if (flagFilter === 'checked' && !checked) return;
+    if (flagFilter === 'unchecked' && checked) return;
+    if (flagFilter === 'bad-email' && isValidEmail_(email)) return;
+    if (flagFilter === 'dup-email' && !dupEmails.has(email.toLowerCase())) return;
+    if (flagFilter === 'blank-reason' && reason) return;
+    if (flagFilter === 'blank-school' && school) return;
+
+    if (q) {
+      const hay = [r.name, email, school, reason].join(' ').toLowerCase();
+      if (!hay.includes(q)) return;
+    }
+
+    indices.push(i);
+  });
+
+  return indices;
+}
+
 function setManualTplMode(mode) {
   manualTplMode = mode === 'custom' ? 'custom' : 'builtin';
   $('man-mode-builtin').className = manualTplMode === 'builtin' ? 'b p' : 'b';
@@ -1123,22 +1293,43 @@ function setManualTplMode(mode) {
 }
 
 function getSelectedManualRows() {
-  return Array.from(document.querySelectorAll('.man-check:checked'))
-    .map(cb => manualRows[Number(cb.dataset.idx)])
-    .filter(Boolean);
+  return manualRows.filter(r => r._checked !== false);
 }
 
 function updateManualCount() {
-  const boxes = Array.from(document.querySelectorAll('.man-check'));
-  const checked = boxes.filter(b => b.checked).length;
+  const checked = manualRows.filter(r => r._checked !== false).length;
   $('man-count').textContent = checked + ' selected / ' + manualRows.length + ' loaded';
   const master = $('man-check-all');
-  if (master) master.checked = boxes.length > 0 && checked === boxes.length;
+  if (master) master.checked = manualRows.length > 0 && checked === manualRows.length;
 }
 
 function selectAllManual(checked) {
-  document.querySelectorAll('.man-check').forEach(cb => { cb.checked = !!checked; });
-  updateManualCount();
+  manualRows.forEach(r => { r._checked = !!checked; });
+  renderManualRows();
+}
+
+function selectFilteredManual(checked) {
+  const indices = getFilteredManualIndices_();
+  indices.forEach(i => { manualRows[i]._checked = !!checked; });
+  renderManualRows();
+  toast(`${checked ? 'Selected' : 'Deselected'} ${indices.length} filtered row(s)`);
+}
+
+function resetManualFilters() {
+  if ($('man-filter-q')) $('man-filter-q').value = '';
+  if ($('man-filter-school')) $('man-filter-school').value = '';
+  if ($('man-filter-reason')) $('man-filter-reason').value = '';
+  if ($('man-filter-from')) $('man-filter-from').value = '';
+  if ($('man-filter-to')) $('man-filter-to').value = '';
+  if ($('man-filter-flag')) $('man-filter-flag').value = 'all';
+  renderManualRows();
+}
+
+function toggleManualRowCheck(idx, checked) {
+  if (manualRows[idx]) {
+    manualRows[idx]._checked = !!checked;
+    updateManualCount();
+  }
 }
 
 function updateManualField(idx, field, value) {
@@ -1146,7 +1337,8 @@ function updateManualField(idx, field, value) {
 }
 
 function addManualRow() {
-  manualRows.push({ name: '', email: '', school: '', reason: '' });
+  manualRows.push({ name: '', email: '', school: '', reason: '', _checked: true });
+  syncManualFilterDropdowns_();
   renderManualRows();
   const inputs = document.querySelectorAll('.man-name-input');
   if (inputs.length) inputs[inputs.length - 1].focus();
@@ -1154,26 +1346,94 @@ function addManualRow() {
 
 function removeManualRow(idx) {
   manualRows.splice(idx, 1);
+  syncManualFilterDropdowns_();
   renderManualRows();
+}
+
+function applyBulkFill() {
+  if (!manualRows.length) {
+    toast('Load or add rows first.');
+    return;
+  }
+
+  const field = $('man-bulk-field').value === 'school' ? 'school' : 'reason';
+  const val = String($('man-bulk-val').value || '').trim();
+  if (!val) {
+    toast('Type a value to fill first.');
+    $('man-bulk-val').focus();
+    return;
+  }
+
+  const fromRaw = parseInt($('man-bulk-from').value, 10);
+  const toRaw = parseInt($('man-bulk-to').value, 10);
+  const startIdx = Math.max(0, (Number.isFinite(fromRaw) ? fromRaw : 1) - 1);
+  const endIdx = Math.min(manualRows.length - 1, (Number.isFinite(toRaw) ? toRaw : manualRows.length) - 1);
+
+  if (startIdx > endIdx) {
+    toast('From row must be less than or equal to To row.');
+    return;
+  }
+
+  const selectedOnly = $('man-bulk-selected-only').checked;
+  let updated = 0;
+  for (let i = startIdx; i <= endIdx; i++) {
+    if (selectedOnly && manualRows[i]._checked === false) continue;
+    manualRows[i][field] = val;
+    updated++;
+  }
+
+  syncManualFilterDropdowns_();
+  renderManualRows();
+  toast(`Updated ${updated} row(s) (${startIdx + 1}–${endIdx + 1}) → "${val}"`);
+}
+
+function fillBulkFromSelected() {
+  if (!manualRows.length) return;
+  const field = $('man-bulk-field').value === 'school' ? 'school' : 'reason';
+  const firstCheckedIdx = manualRows.findIndex(r => r._checked !== false);
+  const idx = firstCheckedIdx >= 0 ? firstCheckedIdx : 0;
+  $('man-bulk-val').value = manualRows[idx][field] || '';
+  applyBulkFill();
 }
 
 function renderManualRows() {
   if (!manualRows.length) {
     $('man-rows').innerHTML = '<tr><td colspan="7" class="hint">Upload an Excel/CSV file, load a Google Sheet, or click <b>+ Add Row Manually</b> to start.</td></tr>';
+    if ($('man-filter-count')) $('man-filter-count').textContent = 'Showing 0 of 0';
     updateManualCount();
     return;
   }
-  $('man-rows').innerHTML = manualRows.map((r, i) => `
-    <tr>
-      <td><input type="checkbox" class="man-check" data-idx="${i}" checked onchange="updateManualCount()"></td>
-      <td>${i + 1}</td>
-      <td><input type="text" class="man-name-input" value="${esc(r.name)}" placeholder="Teacher Name" oninput="updateManualField(${i}, 'name', this.value)" style="min-width:150px"></td>
-      <td><input type="text" value="${esc(r.email)}" placeholder="teacher@school.com" oninput="updateManualField(${i}, 'email', this.value)" style="min-width:190px"></td>
-      <td><input type="text" value="${esc(r.school || '')}" placeholder="School Name" oninput="updateManualField(${i}, 'school', this.value)" style="min-width:160px"></td>
-      <td><input type="text" value="${esc(r.reason || '')}" placeholder="Training / Workshop" oninput="updateManualField(${i}, 'reason', this.value)" style="min-width:170px"></td>
-      <td><button type="button" class="b" onclick="removeManualRow(${i})" title="Remove row">✕</button></td>
-    </tr>
-  `).join('');
+
+  const dupEmails = getDuplicateEmailSet_();
+  const visibleIndices = getFilteredManualIndices_();
+
+  if ($('man-filter-count')) {
+    $('man-filter-count').textContent = `Showing ${visibleIndices.length} of ${manualRows.length}`;
+  }
+
+  if (!visibleIndices.length) {
+    $('man-rows').innerHTML = '<tr><td colspan="7" class="hint">No rows match the current filters. Click <b>Clear filters</b> to view all rows.</td></tr>';
+    updateManualCount();
+    return;
+  }
+
+  $('man-rows').innerHTML = visibleIndices.map(i => {
+    const r = manualRows[i];
+    const checkedAttr = r._checked !== false ? 'checked' : '';
+    const emailTrim = String(r.email || '').trim().toLowerCase();
+    const emailCls = !isValidEmail_(r.email) ? 'flag-bad' : (dupEmails.has(emailTrim) ? 'flag-warn' : '');
+    return `
+      <tr>
+        <td><input type="checkbox" class="man-check" data-idx="${i}" ${checkedAttr} onchange="toggleManualRowCheck(${i}, this.checked)"></td>
+        <td>${i + 1}</td>
+        <td><input type="text" class="man-name-input" value="${esc(r.name)}" placeholder="Teacher Name" oninput="updateManualField(${i}, 'name', this.value)" style="min-width:150px"></td>
+        <td><input type="text" class="${emailCls}" value="${esc(r.email)}" placeholder="teacher@school.com" oninput="updateManualField(${i}, 'email', this.value)" style="min-width:190px"></td>
+        <td><input type="text" value="${esc(r.school || '')}" placeholder="School Name" oninput="updateManualField(${i}, 'school', this.value)" style="min-width:160px"></td>
+        <td><input type="text" value="${esc(r.reason || '')}" placeholder="Training / Workshop" oninput="updateManualField(${i}, 'reason', this.value)" style="min-width:170px"></td>
+        <td><button type="button" class="b" onclick="removeManualRow(${i})" title="Remove row">✕</button></td>
+      </tr>
+    `;
+  }).join('');
   updateManualCount();
 }
 
@@ -1205,10 +1465,13 @@ function manualFileSelected(input) {
         name: String(row[nameKey] || '').trim(),
         email: String(row[emailKey] || '').trim(),
         school: schoolKey ? String(row[schoolKey] || '').trim() : '',
-        reason: reasonKey ? String(row[reasonKey] || '').trim() : ''
+        reason: reasonKey ? String(row[reasonKey] || '').trim() : '',
+        _checked: true
       })).filter(r => r.name && r.email && r.email.includes('@'));
 
       $('man-file-meta').textContent = manualRows.length + ' valid row(s) loaded';
+      resetManualFilters();
+      syncManualFilterDropdowns_();
       renderManualRows();
       toast('Loaded ' + manualRows.length + ' recipient(s) from ' + file.name);
     } catch (err) {
@@ -1222,7 +1485,9 @@ function loadManualSheet(button) {
   const url = $('man-sheet-url').value.trim();
   if (!url) { toast('Paste a Google Sheet link or ID first.'); return; }
   call('readManualSheet', [url], rows => {
-    manualRows = Array.isArray(rows) ? rows : [];
+    manualRows = (Array.isArray(rows) ? rows : []).map(r => ({ ...r, _checked: r._checked !== false }));
+    resetManualFilters();
+    syncManualFilterDropdowns_();
     renderManualRows();
     toast('Loaded ' + manualRows.length + ' recipient(s) from Google Sheet');
   }, button, err => toast('Could not read sheet: ' + err));
@@ -1246,7 +1511,9 @@ function manualTplSelected(input) {
 }
 
 function sendManual(button) {
-  const selected = getSelectedManualRows().filter(r => r.name.trim() && r.email.trim());
+  const selected = getSelectedManualRows()
+    .filter(r => r.name.trim() && r.email.trim())
+    .map(({ _checked, ...clean }) => clean);
   if (!selected.length) { toast('Select at least one recipient with a Name and Email.'); return; }
   if (manualTplMode === 'custom' && !manualTplBase64) {
     toast('Upload a .pptx or .html template first, or switch to Built-in template.');
@@ -1295,6 +1562,8 @@ function clearManual() {
   $('man-tpl-title').textContent = 'Choose a .pptx or .html certificate template';
   $('man-tpl-meta').textContent = 'Fills Name, School, Programme, Date & Certificate ID';
   $('man-out').style.display = 'none';
+  resetManualFilters();
+  syncManualFilterDropdowns_();
   setManualTplMode('builtin');
   renderManualRows();
 }
