@@ -32,7 +32,7 @@
   --spring-bounce:cubic-bezier(0.34,1.35,0.64,1);
 }
 
-* { box-sizing:border-box; }
+*, *::before, *::after { box-sizing:border-box; }
 html { scroll-behavior:smooth; }
 
 body {
@@ -406,7 +406,7 @@ section.tab-enter { animation:iosFadeSlide .34s var(--spring) both; }
   <div class="card">
     <h3>Manual Certificate Dispatch</h3>
     <p class="hint" style="margin-top:-6px">
-      Upload an Excel/CSV or load a Google Sheet, upload your HTML certificate template, and send certificates directly from your signed-in Gmail account.
+      Upload an Excel/CSV or load a Google Sheet, choose the built-in Google Slides template or upload a custom .pptx / .html template, and send certificates directly from your signed-in Gmail account.
     </p>
 
     <div class="row" style="gap:16px;align-items:stretch;margin-top:14px">
@@ -430,15 +430,28 @@ section.tab-enter { animation:iosFadeSlide .34s var(--spring) both; }
     </div>
 
     <div class="template-upload" style="margin-top:14px">
-      <div class="template-upload-title" style="margin-bottom:8px">2. Certificate HTML Template</div>
-      <input class="file-picker" type="file" id="man-tpl" accept=".html,.htm,text/html" onchange="manualTplSelected(this)">
-      <label class="file-drop" for="man-tpl">
-        <span class="file-drop-icon">↑</span>
-        <span class="file-drop-copy">
-          <strong id="man-tpl-title">Choose an HTML certificate template</strong>
-          <span id="man-tpl-meta">Fills Name, Institution, Date &amp; Certificate ID (and Programme if present)</span>
-        </span>
-      </label>
+      <div class="template-upload-head" style="margin-bottom:10px">
+        <div class="template-upload-title" style="margin:0">2. Certificate Template</div>
+        <div class="row" style="gap:6px">
+          <button type="button" class="b p" id="man-mode-builtin" onclick="setManualTplMode('builtin')">Built-in template</button>
+          <button type="button" class="b" id="man-mode-custom" onclick="setManualTplMode('custom')">Custom (.pptx / .html)</button>
+        </div>
+      </div>
+
+      <div id="man-tpl-builtin-box" class="hint">
+        Using built-in Google Slides template (<code>MANUAL_SLIDES_TEMPLATE_ID</code>). No upload needed.
+      </div>
+
+      <div id="man-tpl-custom-box" style="display:none">
+        <input class="file-picker" type="file" id="man-tpl" accept=".pptx,.html,.htm,text/html,application/vnd.openxmlformats-officedocument.presentationml.presentation" onchange="manualTplSelected(this)">
+        <label class="file-drop" for="man-tpl">
+          <span class="file-drop-icon">↑</span>
+          <span class="file-drop-copy">
+            <strong id="man-tpl-title">Choose a .pptx or .html certificate template</strong>
+            <span id="man-tpl-meta">Fills Name, School, Programme, Date &amp; Certificate ID</span>
+          </span>
+        </label>
+      </div>
     </div>
 
     <label>3. Email Subject</label>
@@ -1091,6 +1104,23 @@ function saveSet(button) {
 /* MANUAL DISPATCH */
 let manualRows = [];
 let manualTplBase64 = '';
+let manualTplMode = 'builtin';
+let manualTplExt = '';
+
+function setManualTplMode(mode) {
+  manualTplMode = mode === 'custom' ? 'custom' : 'builtin';
+  $('man-mode-builtin').className = manualTplMode === 'builtin' ? 'b p' : 'b';
+  $('man-mode-custom').className = manualTplMode === 'custom' ? 'b p' : 'b';
+  $('man-tpl-builtin-box').style.display = manualTplMode === 'builtin' ? '' : 'none';
+  $('man-tpl-custom-box').style.display = manualTplMode === 'custom' ? '' : 'none';
+  if (manualTplMode === 'builtin') {
+    manualTplBase64 = '';
+    manualTplExt = '';
+    if ($('man-tpl')) $('man-tpl').value = '';
+    $('man-tpl-title').textContent = 'Choose a .pptx or .html certificate template';
+    $('man-tpl-meta').textContent = 'Fills Name, School, Programme, Date & Certificate ID';
+  }
+}
 
 function getSelectedManualRows() {
   return Array.from(document.querySelectorAll('.man-check:checked'))
@@ -1201,7 +1231,9 @@ function loadManualSheet(button) {
 function manualTplSelected(input) {
   const file = input && input.files ? input.files[0] : null;
   if (!file) return;
-  if (!/\.html?$/i.test(file.name)) { input.value = ''; toast('Please select an .html or .htm template file.'); return; }
+  const extMatch = file.name.match(/\.(pptx|html?)$/i);
+  if (!extMatch) { input.value = ''; toast('Please select a .pptx, .html, or .htm template file.'); return; }
+  manualTplExt = extMatch[1].toLowerCase();
   $('man-tpl-title').textContent = file.name;
   $('man-tpl-meta').textContent = 'Reading template…';
   const reader = new FileReader();
@@ -1216,9 +1248,14 @@ function manualTplSelected(input) {
 function sendManual(button) {
   const selected = getSelectedManualRows().filter(r => r.name.trim() && r.email.trim());
   if (!selected.length) { toast('Select at least one recipient with a Name and Email.'); return; }
+  if (manualTplMode === 'custom' && !manualTplBase64) {
+    toast('Upload a .pptx or .html template first, or switch to Built-in template.');
+    return;
+  }
 
   const fromLabel = gUserEmail ? '\nSending from: ' + gUserEmail : '';
-  if (!confirm('Send certificates to ' + selected.length + ' selected recipient(s)?' + fromLabel + '\n\nThis will send real emails with PDF attachments.')) return;
+  const tplLabel = manualTplMode === 'custom' ? '\nTemplate: Custom (.' + (manualTplExt || 'file') + ')' : '\nTemplate: Built-in Google Slides';
+  if (!confirm('Send certificates to ' + selected.length + ' selected recipient(s)?' + fromLabel + tplLabel + '\n\nThis will send real emails with PDF attachments.')) return;
 
   const out = $('man-out');
   out.style.display = 'block';
@@ -1226,7 +1263,9 @@ function sendManual(button) {
 
   call('sendManualBatch', [{
     rows: selected,
-    templateBase64: manualTplBase64,
+    templateMode: manualTplMode,
+    templateExt: manualTplExt,
+    templateBase64: manualTplMode === 'custom' ? manualTplBase64 : '',
     subject: $('man-subject').value.trim(),
     body: $('man-body').value
   }], result => {
@@ -1247,14 +1286,16 @@ function sendManual(button) {
 function clearManual() {
   manualRows = [];
   manualTplBase64 = '';
+  manualTplExt = '';
   $('man-file').value = '';
   $('man-tpl').value = '';
   $('man-sheet-url').value = '';
   $('man-file-title').textContent = 'Choose .xlsx, .xls, or .csv';
   $('man-file-meta').textContent = 'Needs Name & Email columns (School & Reason optional)';
-  $('man-tpl-title').textContent = 'Choose an HTML certificate template';
-  $('man-tpl-meta').textContent = 'Fills Name, Institution, Date & Certificate ID (and Programme if present)';
+  $('man-tpl-title').textContent = 'Choose a .pptx or .html certificate template';
+  $('man-tpl-meta').textContent = 'Fills Name, School, Programme, Date & Certificate ID';
   $('man-out').style.display = 'none';
+  setManualTplMode('builtin');
   renderManualRows();
 }
 
