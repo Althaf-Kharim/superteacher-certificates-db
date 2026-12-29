@@ -6,6 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 
 <style>
 :root {
@@ -247,13 +248,11 @@ details .in { padding:0 20px 20px; }
 pre { background:#f8fafc; border:1px solid #e2e8f0; border-radius:13px; color:#334155; padding:14px; white-space:pre-wrap; overflow-wrap:anywhere; font-size:12px; max-height:320px; overflow:auto; margin:12px 0 0; }
 .loading-row { color:#8994a8; text-align:center; padding:24px !important; }
 
-.sender-box {
-  display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;
+.google-auth-box {
+  display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap;
   background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px;
   padding:14px 16px; margin-bottom:14px;
 }
-.sender-box > div { flex:1 1 240px; }
-.sender-box label { margin-top:0; }
 
 @keyframes iosFadeSlide {
   from { opacity:0; transform:translateY(10px) scale(.992); }
@@ -364,20 +363,17 @@ section.tab-enter { animation:iosFadeSlide .34s var(--spring) both; }
   <div class="card">
     <h3>Manual Certificate Dispatch</h3>
     <p class="hint" style="margin-top:-6px">
-      Upload an Excel/CSV file, paste a Google Sheet link, or click <b>+ Add Row Manually</b> to edit/send certificates.
+      Sign in with your Google account so certificates are sent directly from your own email address.
     </p>
 
-    <!-- Sender Selection -->
-    <div class="sender-box">
-      <div>
-        <label>Send From (Gmail / Verified Alias)</label>
-        <select id="man-from">
-          <option value="">Default account (loading aliases…)</option>
-        </select>
+    <!-- Google Sign-In Box -->
+    <div class="google-auth-box">
+      <div id="g-auth-status" class="hint">
+        Not signed in. Click <b>Sign in with Google</b> to send certificates from your own Gmail account.
       </div>
-      <div>
-        <label>Or custom verified email alias (optional)</label>
-        <input type="email" id="man-from-custom" placeholder="e.g. certificates@superteacher.in">
+      <div class="row" style="gap:8px">
+        <button type="button" class="b p" id="g-signin-btn" onclick="googleSignIn()">Sign in with Google</button>
+        <button type="button" class="b" id="g-signout-btn" onclick="googleSignOut()" style="display:none">Sign out</button>
       </div>
     </div>
 
@@ -536,13 +532,72 @@ SuperTeacher EduReforms</textarea>
 <script>
 'use strict';
 
+/* ---- GOOGLE SIGN-IN CONFIG ---- */
+const GOOGLE_CLIENT_ID = '797446656979-5dsq1amjkcq2mhd56290t4skj3l035i4.apps.googleusercontent.com';
+let gAccessToken = '';
+let gUserEmail = '';
+let gTokenClient = null;
+
+function googleSignIn() {
+  if (!window.google || !google.accounts || !google.accounts.oauth2) {
+    toast('Google Sign-In library is still loading. Try again in a moment.');
+    return;
+  }
+  if (!GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID.includes('YOUR_GOOGLE_OAUTH_CLIENT_ID')) {
+    toast('Paste your Google OAuth Client ID into GOOGLE_CLIENT_ID in index.html first.');
+    return;
+  }
+  if (!gTokenClient) {
+    gTokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE_CLIENT_ID,
+      scope: 'https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/userinfo.email',
+      callback: (resp) => {
+        if (resp.error) {
+          toast('Sign-in failed: ' + resp.error);
+          return;
+        }
+        gAccessToken = resp.access_token;
+        fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+          headers: { Authorization: 'Bearer ' + gAccessToken }
+        })
+        .then(r => r.json())
+        .then(info => {
+          gUserEmail = info.email || '';
+          $('g-auth-status').innerHTML = `<span class="pill ok">Signed in</span> Sending as <b>${esc(gUserEmail)}</b>`;
+          $('g-signin-btn').style.display = 'none';
+          $('g-signout-btn').style.display = '';
+          toast('Signed in as ' + gUserEmail);
+        })
+        .catch(() => {
+          $('g-auth-status').innerHTML = '<span class="pill ok">Signed in</span> Ready to send from your Gmail account.';
+          $('g-signin-btn').style.display = 'none';
+          $('g-signout-btn').style.display = '';
+        });
+      }
+    });
+  }
+  gTokenClient.requestAccessToken({ prompt: 'select_account' });
+}
+
+function googleSignOut() {
+  if (gAccessToken && window.google && google.accounts && google.accounts.oauth2) {
+    google.accounts.oauth2.revoke(gAccessToken, () => {});
+  }
+  gAccessToken = '';
+  gUserEmail = '';
+  $('g-auth-status').innerHTML = 'Not signed in. Click <b>Sign in with Google</b> to send certificates from your own Gmail account.';
+  $('g-signin-btn').style.display = '';
+  $('g-signout-btn').style.display = 'none';
+  toast('Signed out');
+}
+
+/* ---- APP STATE ---- */
 let D = null;
 let currentRecordStatus = 'all';
 let currentRecordCategory = '';
 let activityLoaded = false;
 let activityLoading = false;
 let lastActivityKey = '';
-let aliasesLoaded = false;
 
 const $ = id => document.getElementById(id);
 const esc = value =>
@@ -605,22 +660,6 @@ function call(fn, args, success, button, failure) {
   });
 }
 
-/* LOAD SEND-FROM ALIASES */
-function loadAliases() {
-  if (aliasesLoaded) return;
-  call('getAliases', [], list => {
-    aliasesLoaded = true;
-    const sel = $('man-from');
-    if (!sel || !Array.isArray(list) || !list.length) return;
-    sel.innerHTML = list.map((email, i) =>
-      `<option value="${esc(email)}">${esc(email)}${i === 0 ? ' (primary)' : ' (alias)'}</option>`
-    ).join('');
-  }, null, () => {
-    const sel = $('man-from');
-    if (sel) sel.innerHTML = '<option value="">Default account</option>';
-  });
-}
-
 /* NAVIGATION */
 const TABS = [
   ['overview','Overview'],
@@ -657,7 +696,6 @@ function tab(name) {
     $('n-' + item[0]).className = active ? 'on' : '';
   });
   requestAnimationFrame(() => moveNavThumb(name));
-  if (name === 'manual') loadAliases();
   if (name === 'log' && !activityLoaded && !activityLoading) loadLog(false);
 }
 
@@ -1101,10 +1139,7 @@ function sendManual(button) {
   if (!selected.length) { toast('Select at least one recipient with a Name and Email.'); return; }
   if (!manualTplBase64) { toast('Upload an HTML certificate template first.'); return; }
 
-  const customFrom = $('man-from-custom').value.trim();
-  const fromEmail = customFrom || ($('man-from') ? $('man-from').value.trim() : '');
-  const fromLabel = fromEmail ? '\nFrom: ' + fromEmail : '';
-
+  const fromLabel = gUserEmail ? '\nSending from: ' + gUserEmail : '\nSending from: default Apps Script account (sign in with Google above to send from your own email)';
   if (!confirm('Send certificates to ' + selected.length + ' selected recipient(s)?' + fromLabel + '\n\nThis will send real emails with PDF attachments.')) return;
 
   const out = $('man-out');
@@ -1116,7 +1151,7 @@ function sendManual(button) {
     templateBase64: manualTplBase64,
     subject: $('man-subject').value.trim(),
     body: $('man-body').value,
-    fromEmail: fromEmail
+    userAccessToken: gAccessToken || ''
   }], result => {
     const sent = Number(result && result.sent || 0);
     const failed = Number(result && result.failed || 0);
