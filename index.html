@@ -1135,6 +1135,10 @@ function manualTplSelected(input) {
 }
 
 function sendManual(button) {
+   if (!gAccessToken) {
+    toast('Please click "Sign in with Google" first to send from your own email.');
+    return;
+    }
   const selected = getSelectedManualRows().filter(r => r.name.trim() && r.email.trim());
   if (!selected.length) { toast('Select at least one recipient with a Name and Email.'); return; }
   if (!manualTplBase64) { toast('Upload an HTML certificate template first.'); return; }
