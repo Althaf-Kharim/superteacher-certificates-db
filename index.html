@@ -356,14 +356,6 @@ section.tab-enter { animation:iosFadeSlide .34s var(--spring) both; }
       <span id="user-email-label"></span>
       <button type="button" class="b" style="padding:5px 10px;font-size:11px" onclick="googleSignOut()">Sign out</button>
     </div>
-
-    <label class="ios-switch-wrap" for="auto">
-      <span class="ios-switch">
-        <input type="checkbox" id="auto" onchange="toggleAuto(this)">
-        <span class="ios-slider"></span>
-      </span>
-      <span>Auto-send every 10 min</span>
-    </label>
   </div>
 </header>
 
@@ -572,9 +564,45 @@ SuperTeacher EduReforms</textarea>
 
 /* ---- GOOGLE SIGN-IN CONFIG ---- */
 const GOOGLE_CLIENT_ID = '797446656979-5dsq1amjkcq2mhd56290t4skj3l035i4.apps.googleusercontent.com';
+const AUTH_KEY = 'ste_google_auth';
 let gAccessToken = '';
 let gUserEmail = '';
 let gTokenClient = null;
+
+function saveAuth(token, email, expiresInSec) {
+  const expiresAt = Date.now() + (Number(expiresInSec || 3600) - 60) * 1000;
+  localStorage.setItem(AUTH_KEY, JSON.stringify({ token, email, expiresAt }));
+}
+
+function clearAuth() {
+  localStorage.removeItem(AUTH_KEY);
+}
+
+function applySignedInUI(email) {
+  gUserEmail = email;
+  $('auth-gate').style.display = 'none';
+  $('user-email-label').textContent = gUserEmail;
+  $('user-chip').style.display = 'inline-flex';
+}
+
+function restoreAuth() {
+  try {
+    const raw = localStorage.getItem(AUTH_KEY);
+    if (!raw) return false;
+    const saved = JSON.parse(raw);
+    if (!saved || !saved.token || !saved.email || Date.now() >= saved.expiresAt) {
+      clearAuth();
+      return false;
+    }
+    gAccessToken = saved.token;
+    applySignedInUI(saved.email);
+    load();
+    return true;
+  } catch (e) {
+    clearAuth();
+    return false;
+  }
+}
 
 function showAuthError(msg) {
   const err = $('auth-gate-err');
@@ -606,6 +634,7 @@ function googleSignIn() {
           return;
         }
         const token = resp.access_token;
+        const expiresIn = resp.expires_in || 3600;
         fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
           headers: { Authorization: 'Bearer ' + token }
         })
@@ -618,10 +647,8 @@ function googleSignIn() {
             return;
           }
           gAccessToken = token;
-          gUserEmail = info.email;
-          $('auth-gate').style.display = 'none';
-          $('user-email-label').textContent = gUserEmail;
-          $('user-chip').style.display = 'inline-flex';
+          saveAuth(token, info.email, expiresIn);
+          applySignedInUI(info.email);
           toast('Signed in as ' + gUserEmail);
           load();
         })
@@ -640,6 +667,7 @@ function googleSignOut() {
   }
   gAccessToken = '';
   gUserEmail = '';
+  clearAuth();
   $('user-chip').style.display = 'none';
   $('user-email-label').textContent = '';
   $('auth-gate').style.display = 'flex';
@@ -742,6 +770,7 @@ function moveNavThumb(name) {
 }
 
 function tab(name) {
+  localStorage.setItem('ste_last_tab', name);
   TABS.forEach(item => {
     const sec = $('t-' + item[0]);
     const active = item[0] === name;
@@ -872,7 +901,6 @@ function act(action, button) {
     toast('Action failed. See the result panel.');
   });
 }
-
 
 /* TEMPLATES */
 function setUploadStatus(id, message, mode) {
@@ -1230,7 +1258,9 @@ function clearManual() {
 }
 
 /* INITIALISE */
-tab('overview');
+const LAST_TAB = localStorage.getItem('ste_last_tab') || 'overview';
+tab(LAST_TAB);
+restoreAuth();
 </script>
 </body>
 </html>
