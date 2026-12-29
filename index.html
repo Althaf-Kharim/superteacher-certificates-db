@@ -792,7 +792,6 @@ function render() {
     ? '<span class="pill ok">Connected</span> <a href="https://docs.google.com/spreadsheets/d/10asvhd8nCt_2_FG3P7FfnNWV1sAyVLoFyHspsejAuuE/edit?usp=sharing" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">' + esc(D.spreadsheet) + ' ↗</a>'
     : '<span class="pill bad">Not connected</span> ' + esc(D.error || 'Check Settings');
 
-  $('auto').checked = !!D.auto;
   const all = D.stats ? D.stats.all : { total:0, pending:0, sent:0, failed:0 };
   const cards = [['Responses', all.total, 'all'], ['Pending', all.pending, 'pending'], ['Emails sent', all.sent, 'sent'], ['Failed', all.failed, 'failed']];
   $('stats').innerHTML = cards.map(item => `<button type="button" class="stat" onclick="openRecords('${item[2]}','')"><b>${item[1]}</b><span>${item[0]}</span></button>`).join('');
@@ -874,16 +873,6 @@ function act(action, button) {
   });
 }
 
-function toggleAuto(el) {
-  const requested = el.checked;
-  call('setAuto', [requested], result => {
-    el.checked = !!result;
-    toast(result ? 'Auto-send is ON' : 'Auto-send is OFF');
-  }, null, error => {
-    el.checked = !requested;
-    toast('Could not change auto-send: ' + error);
-  });
-}
 
 /* TEMPLATES */
 function setUploadStatus(id, message, mode) {
