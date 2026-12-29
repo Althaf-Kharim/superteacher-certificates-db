@@ -1216,7 +1216,6 @@ function manualTplSelected(input) {
 function sendManual(button) {
   const selected = getSelectedManualRows().filter(r => r.name.trim() && r.email.trim());
   if (!selected.length) { toast('Select at least one recipient with a Name and Email.'); return; }
-  if (!manualTplBase64) { toast('Upload an HTML certificate template first.'); return; }
 
   const fromLabel = gUserEmail ? '\nSending from: ' + gUserEmail : '';
   if (!confirm('Send certificates to ' + selected.length + ' selected recipient(s)?' + fromLabel + '\n\nThis will send real emails with PDF attachments.')) return;
