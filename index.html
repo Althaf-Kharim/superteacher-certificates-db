@@ -47,6 +47,33 @@ body {
   -webkit-font-smoothing:antialiased;
 }
 
+/* Homepage Auth Gate */
+#auth-gate {
+  position:fixed; inset:0; z-index:999;
+  display:flex; align-items:center; justify-content:center;
+  padding:20px;
+  background:
+    radial-gradient(ellipse 60% 40% at 0% 0%,rgba(28,163,80,.14),transparent 55%),
+    radial-gradient(ellipse 55% 40% at 100% 0%,rgba(241,90,36,.10),transparent 50%),
+    var(--bg);
+  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+}
+.auth-card {
+  width:100%; max-width:440px; padding:34px 30px;
+  border-radius:24px; background:rgba(255,255,255,.96);
+  border:1px solid rgba(226,232,240,.95);
+  box-shadow:0 24px 60px rgba(15,35,80,.12);
+  text-align:center;
+}
+.auth-card img { height:52px; width:auto; margin-bottom:14px; object-fit:contain; }
+.auth-card h2 { margin:4px 0 8px; color:var(--navy); font-size:22px; font-weight:800; letter-spacing:-.03em; }
+.auth-card p { margin:0 0 22px; color:var(--mut); font-size:13px; line-height:1.5; }
+#auth-gate-err {
+  display:none; margin-top:14px; padding:10px 12px; border-radius:10px;
+  background:#fef0f1; color:#b91c1c; border:1px solid rgba(220,53,69,.2);
+  font-size:12px; font-weight:600;
+}
+
 .wrap { max-width:1420px; margin:0 auto; padding:30px 30px 72px; }
 
 header {
@@ -76,6 +103,14 @@ h3 { color:var(--navy); font-size:16px; font-weight:750; letter-spacing:-.025em;
 .hint { color:var(--mut); font-size:12px; }
 #conn { display:flex; align-items:center; gap:7px; margin-top:5px; }
 .connection-dot { width:7px; height:7px; border-radius:50%; background:#aab4c5; display:inline-block; }
+
+.header-right { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.user-chip {
+  display:none; align-items:center; gap:8px;
+  padding:6px 8px 6px 12px; border-radius:999px;
+  background:#f8fafc; border:1px solid #e2e8f0;
+  font-size:12px; font-weight:650; color:var(--navy);
+}
 
 .pill {
   border-radius:999px; padding:4px 11px; font-size:11px; font-weight:700;
@@ -248,12 +283,6 @@ details .in { padding:0 20px 20px; }
 pre { background:#f8fafc; border:1px solid #e2e8f0; border-radius:13px; color:#334155; padding:14px; white-space:pre-wrap; overflow-wrap:anywhere; font-size:12px; max-height:320px; overflow:auto; margin:12px 0 0; }
 .loading-row { color:#8994a8; text-align:center; padding:24px !important; }
 
-.google-auth-box {
-  display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap;
-  background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px;
-  padding:14px 16px; margin-bottom:14px;
-}
-
 @keyframes iosFadeSlide {
   from { opacity:0; transform:translateY(10px) scale(.992); }
   to { opacity:1; transform:translateY(0) scale(1); }
@@ -266,7 +295,7 @@ section.tab-enter { animation:iosFadeSlide .34s var(--spring) both; }
   background:rgba(15,35,80,.92) !important;
   backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
   box-shadow:0 14px 36px rgba(15,35,80,.28) !important;
-  display:none; max-width:90%; z-index:99; font-size:12px; font-weight:650;
+  display:none; max-width:90%; z-index:1000; font-size:12px; font-weight:650;
   animation:toastPop .32s var(--spring-bounce) both;
 }
 @keyframes toastPop {
@@ -293,6 +322,19 @@ section.tab-enter { animation:iosFadeSlide .34s var(--spring) both; }
 </head>
 
 <body>
+
+<!-- HOMEPAGE SIGN-IN GATE -->
+<div id="auth-gate">
+  <div class="auth-card">
+    <img src="superteacher.png" alt="SuperTeacher – Creating Creators">
+    <div class="brand-kicker">SUPERTEACHER EDUREFORMS</div>
+    <h2>Certificate Tool</h2>
+    <p>Sign in with your <b>@superteacher.in</b> Google account. All certificates you send will come directly from your own Gmail address.</p>
+    <button type="button" class="b p" style="width:100%;padding:12px 18px;font-size:14px" onclick="googleSignIn()">Sign in with Google</button>
+    <div id="auth-gate-err"></div>
+  </div>
+</div>
+
 <div class="wrap">
 
 <header>
@@ -309,13 +351,20 @@ section.tab-enter { animation:iosFadeSlide .34s var(--spring) both; }
     </div>
   </div>
 
-  <label class="ios-switch-wrap" for="auto">
-    <span class="ios-switch">
-      <input type="checkbox" id="auto" onchange="toggleAuto(this)">
-      <span class="ios-slider"></span>
-    </span>
-    <span>Auto-send every 10 min</span>
-  </label>
+  <div class="header-right">
+    <div class="user-chip" id="user-chip">
+      <span id="user-email-label"></span>
+      <button type="button" class="b" style="padding:5px 10px;font-size:11px" onclick="googleSignOut()">Sign out</button>
+    </div>
+
+    <label class="ios-switch-wrap" for="auto">
+      <span class="ios-switch">
+        <input type="checkbox" id="auto" onchange="toggleAuto(this)">
+        <span class="ios-slider"></span>
+      </span>
+      <span>Auto-send every 10 min</span>
+    </label>
+  </div>
 </header>
 
 <nav id="nav"></nav>
@@ -363,19 +412,8 @@ section.tab-enter { animation:iosFadeSlide .34s var(--spring) both; }
   <div class="card">
     <h3>Manual Certificate Dispatch</h3>
     <p class="hint" style="margin-top:-6px">
-      Sign in with your Google account so certificates are sent directly from your own email address.
+      Upload an Excel/CSV or load a Google Sheet, upload an HTML certificate template, and send certificates directly from your signed-in Gmail account.
     </p>
-
-    <!-- Google Sign-In Box -->
-    <div class="google-auth-box">
-      <div id="g-auth-status" class="hint">
-        Not signed in. Click <b>Sign in with Google</b> to send certificates from your own Gmail account.
-      </div>
-      <div class="row" style="gap:8px">
-        <button type="button" class="b p" id="g-signin-btn" onclick="googleSignIn()">Sign in with Google</button>
-        <button type="button" class="b" id="g-signout-btn" onclick="googleSignOut()" style="display:none">Sign out</button>
-      </div>
-    </div>
 
     <div class="row" style="gap:16px;align-items:stretch;margin-top:14px">
       <div class="template-upload" style="flex:1 1 280px;margin:0">
@@ -538,13 +576,24 @@ let gAccessToken = '';
 let gUserEmail = '';
 let gTokenClient = null;
 
+function showAuthError(msg) {
+  const err = $('auth-gate-err');
+  if (err) {
+    err.textContent = msg;
+    err.style.display = 'block';
+  }
+}
+
 function googleSignIn() {
+  const err = $('auth-gate-err');
+  if (err) err.style.display = 'none';
+
   if (!window.google || !google.accounts || !google.accounts.oauth2) {
     toast('Google Sign-In library is still loading. Try again in a moment.');
     return;
   }
   if (!GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID.includes('YOUR_GOOGLE_OAUTH_CLIENT_ID')) {
-    toast('Paste your Google OAuth Client ID into GOOGLE_CLIENT_ID in index.html first.');
+    showAuthError('Google OAuth Client ID is not configured in index.html.');
     return;
   }
   if (!gTokenClient) {
@@ -553,25 +602,31 @@ function googleSignIn() {
       scope: 'https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/userinfo.email',
       callback: (resp) => {
         if (resp.error) {
-          toast('Sign-in failed: ' + resp.error);
+          showAuthError('Sign-in failed: ' + resp.error);
           return;
         }
-        gAccessToken = resp.access_token;
+        const token = resp.access_token;
         fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
-          headers: { Authorization: 'Bearer ' + gAccessToken }
+          headers: { Authorization: 'Bearer ' + token }
         })
         .then(r => r.json())
         .then(info => {
-          gUserEmail = info.email || '';
-          $('g-auth-status').innerHTML = `<span class="pill ok">Signed in</span> Sending as <b>${esc(gUserEmail)}</b>`;
-          $('g-signin-btn').style.display = 'none';
-          $('g-signout-btn').style.display = '';
+          const email = String(info.email || '').trim().toLowerCase();
+          if (!email.endsWith('@superteacher.in')) {
+            google.accounts.oauth2.revoke(token, () => {});
+            showAuthError('Access restricted. Please sign in with your @superteacher.in Google account.');
+            return;
+          }
+          gAccessToken = token;
+          gUserEmail = info.email;
+          $('auth-gate').style.display = 'none';
+          $('user-email-label').textContent = gUserEmail;
+          $('user-chip').style.display = 'inline-flex';
           toast('Signed in as ' + gUserEmail);
+          load();
         })
         .catch(() => {
-          $('g-auth-status').innerHTML = '<span class="pill ok">Signed in</span> Ready to send from your Gmail account.';
-          $('g-signin-btn').style.display = 'none';
-          $('g-signout-btn').style.display = '';
+          showAuthError('Could not verify your Google account email. Please try again.');
         });
       }
     });
@@ -585,9 +640,9 @@ function googleSignOut() {
   }
   gAccessToken = '';
   gUserEmail = '';
-  $('g-auth-status').innerHTML = 'Not signed in. Click <b>Sign in with Google</b> to send certificates from your own Gmail account.';
-  $('g-signin-btn').style.display = '';
-  $('g-signout-btn').style.display = 'none';
+  $('user-chip').style.display = 'none';
+  $('user-email-label').textContent = '';
+  $('auth-gate').style.display = 'flex';
   toast('Signed out');
 }
 
@@ -640,7 +695,12 @@ function call(fn, args, success, button, failure) {
   fetch(API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action: fn, args: args || [], token: token })
+    body: JSON.stringify({
+      action: fn,
+      args: args || [],
+      token: token,
+      userAccessToken: gAccessToken
+    })
   })
   .then(res => res.json())
   .then(payload => {
@@ -1135,15 +1195,11 @@ function manualTplSelected(input) {
 }
 
 function sendManual(button) {
-   if (!gAccessToken) {
-    toast('Please click "Sign in with Google" first to send from your own email.');
-    return;
-    }
   const selected = getSelectedManualRows().filter(r => r.name.trim() && r.email.trim());
   if (!selected.length) { toast('Select at least one recipient with a Name and Email.'); return; }
   if (!manualTplBase64) { toast('Upload an HTML certificate template first.'); return; }
 
-  const fromLabel = gUserEmail ? '\nSending from: ' + gUserEmail : '\nSending from: default Apps Script account (sign in with Google above to send from your own email)';
+  const fromLabel = gUserEmail ? '\nSending from: ' + gUserEmail : '';
   if (!confirm('Send certificates to ' + selected.length + ' selected recipient(s)?' + fromLabel + '\n\nThis will send real emails with PDF attachments.')) return;
 
   const out = $('man-out');
@@ -1154,8 +1210,7 @@ function sendManual(button) {
     rows: selected,
     templateBase64: manualTplBase64,
     subject: $('man-subject').value.trim(),
-    body: $('man-body').value,
-    userAccessToken: gAccessToken || ''
+    body: $('man-body').value
   }], result => {
     const sent = Number(result && result.sent || 0);
     const failed = Number(result && result.failed || 0);
@@ -1187,7 +1242,6 @@ function clearManual() {
 
 /* INITIALISE */
 tab('overview');
-load();
 </script>
 </body>
 </html>
